@@ -65,3 +65,11 @@ input{font:600 18px Saira,sans-serif;padding:9px 12px;min-height:46px;width:100%
 .ships button[aria-pressed=true]{background:var(--sea);color:#fff}.ships button[aria-pressed=true] .bar i{background:#ffb39f}.ships button:disabled{opacity:.75}
 body.fight #cv{touch-action:manipulation}
 @media(min-width:620px){.missions{grid-template-columns:1fr 1fr}}
+
+#gear{position:relative;background:none;width:44px;padding:0;display:grid;place-items:center;flex:none}#gear:hover{background:#ffffff24}.news-dot{position:absolute;top:5px;right:4px;width:11px;height:11px;border-radius:50%;background:#ffd257;box-shadow:0 0 0 2px var(--sea)}
+#settings{width:min(600px,calc(100% - 24px));max-height:min(860px,calc(100% - 24px));border:0;border-radius:10px;padding:0 20px 22px;background:var(--bg);color:var(--ink);overflow-y:auto;overscroll-behavior:contain}#settings::backdrop{background:#04191dcc}
+#settings .bar-top{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;background:var(--bg);padding:14px 0 10px}#settings section{display:grid;gap:8px;justify-items:start;padding-block:12px}#settings section>*{max-width:100%}#settings section+section{border-top:1px solid var(--line)}
+.toggle{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:400;cursor:pointer}.toggle input{width:22px;height:22px;min-height:0;accent-color:var(--sea)}
+.playing{display:grid;gap:2px}.playing strong{font-size:22px;color:var(--ok)}.news{background:#ffd257;color:#0b2a2f;margin-left:4px}
+.release{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-top:8px;width:100%}.release.latest{border-color:var(--ok);margin-top:0}.release header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 8px;padding:0;background:none;color:inherit}.release ul{margin:6px 0 0;padding-left:18px}.release li{margin:3px 0}
+#settings section>.release,#settings details{justify-self:stretch}#settings summary{cursor:pointer;min-height:44px;display:list-item;padding-block:10px;color:var(--dim)}

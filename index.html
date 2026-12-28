@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Stencil+One&family=Saira:wght@400;600;700&display=swap">
 <link rel="stylesheet" href="style.css">
 </head><body>
-<header><h1 id="shipname">Dazzle fleet</h1><p id="purse"><i class="coin"></i><b id="coins">0</b><span class="sr"> coins</span></p><button id="snd" data-act="sound" class="quiet">Sound on</button></header>
+<header><h1 id="shipname">Dazzle fleet</h1><p id="purse"><i class="coin"></i><b id="coins">0</b><span class="sr"> coins</span></p><button id="gear" data-act="settings" aria-haspopup="dialog" aria-label="Settings"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><g fill="none" stroke="currentColor"><circle cx="12" cy="12" r="5.6" stroke-width="2.6"/><circle cx="12" cy="12" r="9" stroke-width="3.2" stroke-dasharray="3.6 3.469"/></g></svg><span class="news-dot" hidden></span></button></header>
 <main>
 <section id="scene" aria-label="Your ship"><canvas id="cv" role="img" aria-label="Your warship on the water"></canvas><div id="marks"></div><div id="plate"></div><div id="hud" hidden></div></section>
 <nav id="tabs" aria-label="Harbour"></nav>
@@ -16,6 +16,7 @@
 <section id="deck" hidden></section>
 </main>
 <div id="modal" hidden><div role="dialog" aria-modal="true" aria-labelledby="mt" id="sheet" tabindex="-1"></div></div>
+<dialog id="settings" aria-labelledby="st"></dialog>
 <p id="toast" role="status"></p>
-<script src="engine.js"></script><script src="flag.js"></script><script src="draw.js"></script><script src="ui.js"></script>
+<script src="engine.js"></script><script src="changelog.js"></script><script src="flag.js"></script><script src="draw.js"></script><script src="ui.js"></script>
 </body></html>

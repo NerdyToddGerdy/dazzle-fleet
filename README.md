@@ -21,4 +21,5 @@ There is no build step. Open `index.html` in a browser. Progress is saved in tha
 | `engine.js` | Game data, costs and the battle simulation |
 | `flag.js` | Flag layouts, shapes and emblems |
 | `draw.js` | Ships, weapons, sea and sky, drawn on canvas |
+| `changelog.js` | Release notes shown in Settings. Add each release at the top; its version is the game's version |
 | `ui.js` | Screens, controls, saving and the main loop |

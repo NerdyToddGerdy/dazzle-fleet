@@ -48,14 +48,13 @@ paint(){const p=S.paint,
  hull:()=>`<div class="grid"><div><label for="nm">Ship name</label><input id="nm" maxlength="22" value="${esc(p.name)}" autocomplete="off"></div><div><label for="hn">Hull number</label><input id="hn" maxlength="3" value="${esc(p.num)}" autocomplete="off"></div></div>
  ${op('pat','Camouflage',PATS)}<div class="grid wide">${op('ps','Pattern size',{'0.65':'Fine','1':'Medium','1.6':'Bold'})}${op('on','Pattern covers',{all:'Whole ship',hull:'Hull only'})}${sw('hull','Hull colour')}${sw('trim','Pattern colour')}${sw('trim2','Second pattern colour')}${sw('boot','Waterline colour')}${sw('tower','Tower colour','Match hull')}${sw('guns','Gun colour','Match hull')}</div>`,
  extra:()=>`${op('bow','Bow art',BOWS)}${op('deco','Rigging',DECO)}<div class="grid wide">${op('sn','Name on the stern',{off:'Hidden',on:'Painted'})}${sw('numc','Lettering colour')}${sw('band','Funnel band','Match flag')}${sw('smoke','Funnel smoke')}${sw('tracer','Shell tracers')}</div>`,
- saved:()=>`<div class="grid">${S.designs.map((d,i)=>`<div class="card">${d?`<canvas data-look="${i}" role="img" aria-label="Design ${i+1}"></canvas>`:''}<h3>Design ${i+1}</h3><p class="dim">${d?'Colours, flag and art. Your ship keeps its name and number.':'Empty'}</p><div class="row">${d?`<button data-act="wear" data-arg="${i}">Use this</button>`:''}<button class="quiet" data-act="keep" data-arg="${i}">${d?'Replace with current':'Save current look'}</button></div></div>`).join('')}</div>
- <div class="row"><span class="dim">Start again with a new corvette and an empty record. Saved designs go too.</span><button class="quiet" data-act="reset">${asked==='reset'?'Erase everything?':'New game'}</button></div>`};
+ saved:()=>`<div class="grid">${S.designs.map((d,i)=>`<div class="card">${d?`<canvas data-look="${i}" role="img" aria-label="Design ${i+1}"></canvas>`:''}<h3>Design ${i+1}</h3><p class="dim">${d?'Colours, flag and art. Your ship keeps its name and number.':'Empty'}</p><div class="row">${d?`<button data-act="wear" data-arg="${i}">Use this</button>`:''}<button class="quiet" data-act="keep" data-arg="${i}">${d?'Replace with current':'Save current look'}</button></div></div>`).join('')}</div>`};
  return`<div class="head"><div class="seg sub">${[['flag','Flag'],['hull','Hull'],['extra','Details'],['saved','Saved']].map(([i,n])=>`<button data-act="pt" data-arg="${i}" aria-pressed="${pt===i}">${n}</button>`).join('')}</div><div class="sw"><button class="quiet" data-act="undo" ${hist.length?'':'disabled'}>Undo</button><button class="quiet" data-act="random">${pt==='flag'?'Random flag':'Random look'}</button></div></div>${page[pt]()}`},
 sail(){const cs=contracts(S),ok=armed(S),low=S.hp/maxHp(S)<.4;return`<div class="head"><h2>Waters ${S.stage}</h2><p>${S.wins} ${S.wins===1?'victory':'victories'} in ${S.battles} ${S.battles===1?'battle':'battles'}. ${ok?low?'<b>Your hull is badly damaged. Repair first.</b>':'Pick a mission.':'<b>Mount a weapon before you sail.</b>'}</p></div>
  <div class="grid missions">${cs.map((c,i)=>`<div class="card"><canvas data-con="${i}" role="img" aria-label="Enemy ${c.fleet?'fleet':HULLS[c.foe.hull].name}"></canvas><div class="row"><h3>${c.kind}</h3><span class="tag">Strength ${c.stage}</span></div><p>${c.about}</p><p class="dim">${c.fleet?`Flagship ${c.foe.name}, ${HULLS[c.foe.hull].name.toLowerCase()}, with ${c.fleet.length-1} escorts, ${fmt(c.fleet.reduce((a,f)=>a+f.max,0))} hull in all`:`The ${c.foe.name}, ${HULLS[c.foe.hull].name.toLowerCase()}, ${fmt(c.foe.max)} hull`}<br>Carries ${esc([...new Set((c.fleet||[c.foe]).flatMap(f=>f.mounts).map(m=>ARMS[m.id].name.toLowerCase()))].join(', '))}</p><div class="row"><span>Pays ${coin(c.pay)}</span><button class="go" data-act="fight" data-arg="${i}" ${ok?'':'disabled'}>Engage</button></div></div>`).join('')}</div>`}};
 let shownTab='';
 function render(){const a=document.activeElement,k=a?.dataset?.act?`[data-act="${a.dataset.act}"][data-arg="${CSS.escape(a.dataset.arg||'')}"]`:null;
- $('shipname').textContent=S.paint.name||'Unnamed';$('coins').textContent=fmt(S.coins);$('snd').textContent=S.mute?'Sound off':'Sound on';const f=!!B;document.body.classList.toggle('fight',f);for(const i of['tabs','panel','plate','marks'])$(i).hidden=f;$('deck').hidden=$('hud').hidden=!f;if(f)return;
+ $('shipname').textContent=S.paint.name||'Unnamed';$('coins').textContent=fmt(S.coins);const f=!!B;document.body.classList.toggle('fight',f);for(const i of['tabs','panel','plate','marks'])$(i).hidden=f;$('deck').hidden=$('hud').hidden=!f;if(f)return;
  $('tabs').innerHTML=TABS.map(([i,n])=>`<button data-act="tab" data-arg="${i}" aria-current="${i===tab}">${n}</button>`).join('');$('panel').innerHTML=V[tab]();
  const m=maxHp(S),c=repairCost(S);$('plate').innerHTML=`<div class="hp"><b>${HULLS[S.hull].name}</b> ${fmt(S.hp)} / ${fmt(m)} hull<div class="bar ${S.hp/m<.4?'low':''}"><i style="width:${S.hp/m*100}%"></i></div></div>${c&&tab!=='yard'?buy('repair','all',c,'Repair'):''}${tab==='sail'?'':`<button class="go" data-act="tab" data-arg="sail">Set sail</button>`}`;
  $('marks').innerHTML=tab==='armoury'?HULLS[S.hull].slots.map((_,i)=>`<button data-act="slot" data-arg="${i}" aria-pressed="${i===slot}" aria-label="Mount ${i+1}">${i+1}</button>`).join(''):'';placeMarks();
@@ -64,7 +63,7 @@ function render(){const a=document.activeElement,k=a?.dataset?.act?`[data-act="$
 function placeMarks(){if(!portAt)return;const done=[];[...$('marks').children].forEach((b,i)=>{const s=portAt.h.slots[i];if(!s)return;const x=portAt.x+s[0]*portAt.s;let y=portAt.y+(deckY(portAt.h,s[0])-s[1])*portAt.s-50;while(y>26&&done.some(d=>Math.hypot(d[0]-x,d[1]-y)<46))y-=3;y=Math.max(26,y);done.push([x,y]);b.style.left=x+'px';b.style.top=y+'px'})}
 const pay=n=>{if(S.coins<n)return false;S.coins-=n;boom('coin',1);return true};
 const A={
-tab(x){tab=x;asked=''},slot(x){slot=+x},sound(){S.mute=!S.mute},
+tab(x){tab=x;asked=''},slot(x){slot=+x},sound(){S.mute=!S.mute},settings(){openSettings()},shut(){$('settings').close()},
 buyarm(id){if(ARMS[id].size>HULLS[S.hull].slots[slot][2]||!pay(ARMS[id].cost))return;const a={u:uid(),id,l:1};S.arms.push(a);S.mounts[slot]=a.u;say(ARMS[id].name+' mounted')},
 mount(u){if(arm(S,u)&&ARMS[arm(S,u).id].size<=HULLS[S.hull].slots[slot][2])S.mounts[slot]=u},unmount(){S.mounts[slot]=null},
 armup(u){const a=arm(S,u);if(a.l<WMAX&&pay(armUp(a)))a.l++},
@@ -83,12 +82,12 @@ random(){remember();const R=a=>a[Math.random()*a.length|0],p=S.paint,K=o=>R(Obje
  if(pt==='flag')Object.assign(p,{flag:c[0],f2:c[1],f3:c[2],ec:c[3],fl:K(LAYOUTS),emb:K(EMBS),fs:R(['rect','rect','rect',K(SHAPES)]),ep:'mid',ez:'1',px:''});
  else Object.assign(p,{hull:c[0],trim:c[1],trim2:c[2],boot:c[3],tower:R(['',c[4]]),guns:R(['',c[5]]),band:R(['',c[6]]),pat:own(PATS),bow:own(BOWS),deco:own(DECO),ps:R(['0.65','1','1.6']),on:R(['all','all','hull'])})},
 keep(i){const{name,num,...d}=S.paint;S.designs[+i]=d;say('Design saved')},wear(i){const d=S.designs[+i];if(d){remember();S.paint={...S.paint,...d}}},
-reset(){if(asked!=='reset'){asked='reset';return}asked='';hist=[];S=freshState();S.run=Date.now();tab='armoury';slot=1;scrollTo({top:0})},
+reset(){if(asked!=='reset'){asked='reset';return}asked='';hist=[];S=freshState();S.run=Date.now();tab='armoury';slot=1;$('settings').close();say('A new corvette is ready');scrollTo({top:0})},
 fight(i){if(armed(S))launch(contracts(S)[+i])},
 target(x){B.target=x},ship(i){pick(B,+i)},go(x){B.go=+x},auto(){B.auto=!B.auto},fast(){fast=fast===1?2:1},shoot(i){fireGun(B,'me',+i,!B.auto)},order(k){order(B,k)},flee(){if(B&&!B.over){B.over='fled';B.end=1.4}},
 home(){$('modal').hidden=true;tab=S.hp/maxHp(S)<.95?'yard':'armoury';if(!S.coins&&tab==='yard')tab='sail'}};
-const NOSAVE='ship pt pen mirror tab slot target go auto fast shoot order flee fight home'.split(' ');
-document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const k=b.dataset.act;if(k!==asked&&k!=='fire'&&k!=='reset')asked='';A[k](b.dataset.arg||'');if(!NOSAVE.includes(k))save();if(B)syncDeck();else render();if(k==='home')$('tabs').querySelector('[aria-current=true]')?.focus({preventScroll:true})});
+const NOSAVE='settings shut ship pt pen mirror tab slot target go auto fast shoot order flee fight home'.split(' ');
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const k=b.dataset.act;if(k!==asked&&k!=='fire'&&k!=='reset')asked='';A[k](b.dataset.arg||'');if(!NOSAVE.includes(k)&&!(k==='reset'&&asked))save();if($('settings').open)$('wipeall').textContent=asked==='reset'?'Erase everything?':'New game';if(B)syncDeck();else render();if(k==='home')$('tabs').querySelector('[aria-current=true]')?.focus({preventScroll:true})});
 document.addEventListener('input',e=>{const ck=e.target.dataset?.k;if(ck){if(!editing){remember();editing=true}S.paint[ck]=e.target.value;save();drawLooks()}if(e.target.id==='nm'){S.paint.name=e.target.value;$('shipname').textContent=S.paint.name||'Unnamed';save()}if(e.target.id==='hn'){S.paint.num=e.target.value.toUpperCase();save()}});
 document.addEventListener('change',e=>{if(e.target.dataset?.k){editing=false;render()}});
 function drawLooks(){const p=S.paint;for(const q of document.querySelectorAll('canvas[data-flag]')){const[k,v]=q.dataset.flag.split(':'),c=q.getContext('2d');c.clearRect(0,0,144,90);c.drawImage(flagImg({...p,[k]:v,...(k==='fl'?{emb:'noemb',px:'',fs:'rect'}:k==='emb'?{fl:'solid',px:'',fs:'rect',ep:'mid',ez:'1'}:{})}),0,0,144,90)}
@@ -104,7 +103,20 @@ document.addEventListener('pointermove',e=>{if(!stroke)return;const n=cell(e),d=
 for(const k of['pointerup','pointercancel'])document.addEventListener(k,()=>{if(stroke){stroke=null;save();render()}});
 document.addEventListener('keydown',e=>{if(e.target.id!=='grid')return;const m={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(m)cur=[clamp(cur[0]+m[0],0,GW-1),clamp(cur[1]+m[1],0,GH-1)];else if(e.key===' '||e.key==='Enter'){remember();dot(...cur);save()}else return;e.preventDefault();gridFocus=true;drawGrid()});
 document.addEventListener('focusout',e=>{if(e.target.id==='grid'){gridFocus=false;drawGrid()}});
-document.addEventListener('keydown',e=>{if(!B||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase();if(k>='1'&&k<='6')A.shoot(+k-1);else if(k==='r'){for(let i=1;i<=B.foes.length;i++)if(pick(B,(B.sel+i)%B.foes.length))break}else if(k==='q')A.order('evade');else if(k==='w')A.order('repair');else if(k==='e')A.order('salvo');else if(k==='arrowright'){A.go(-1);e.preventDefault()}else if(k==='arrowleft'){A.go(1);e.preventDefault()}else return;syncDeck()});
+document.addEventListener('keydown',e=>{if(!B||$('settings').open||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase();if(k>='1'&&k<='6')A.shoot(+k-1);else if(k==='r'){for(let i=1;i<=B.foes.length;i++)if(pick(B,(B.sel+i)%B.foes.length))break}else if(k==='q')A.order('evade');else if(k==='w')A.order('repair');else if(k==='e')A.order('salvo');else if(k==='arrowright'){A.go(-1);e.preventDefault()}else if(k==='arrowleft'){A.go(1);e.preventDefault()}else return;syncDeck()});
+// ---- settings and release notes (laid out like GerdQuest Calendar's What's new)
+const SEEN='dazzle-fleet-seen';
+const seenLatest=()=>{try{return localStorage.getItem(SEEN)===VERSION}catch{return true}};
+const longDate=d=>new Date(d+'T12:00').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
+const note=(r,latest)=>`<article class="release ${latest?'latest':''}"><header><strong>${esc(r.title)}</strong><span class="dim">v${r.version} · ${longDate(r.date)}</span></header><ul>${r.changes.map(c=>`<li>${esc(c)}</li>`).join('')}</ul></article>`;
+function newsDot(){const n=!seenLatest();$('gear').querySelector('.news-dot').hidden=!n;$('gear').setAttribute('aria-label',n?'Settings (new updates)':'Settings')}
+function openSettings(){const[now,...old]=CHANGELOG,fresh=!seenLatest();asked='';
+ $('settings').innerHTML=`<div class="bar-top"><h2 id="st">Settings</h2><button class="quiet" data-act="shut">Close</button></div>
+ <section><h3>Sound</h3><label class="toggle"><input type="checkbox" id="snd" data-act="sound" ${S.mute?'':'checked'}> Battle and coin sounds</label></section>
+ <section aria-labelledby="wn"><h3 id="wn">What’s new${fresh?' <span class="tag news">New</span>':''}</h3><p class="playing"><span class="dim">You’re playing</span><strong>Dazzle Fleet v${VERSION}</strong></p>${note(now,true)}<details><summary>Earlier updates</summary>${old.map(r=>note(r)).join('')}</details></section>
+ <section><h3>New game</h3><p class="dim">Start again with a new corvette and an empty record. Saved designs go too.</p><button class="quiet" id="wipeall" data-act="reset" ${B?'disabled':''}>New game</button></section>`;
+ $('settings').showModal();$('settings').scrollTop=0;try{localStorage.setItem(SEEN,VERSION)}catch{}newsDot()}
+$('settings').addEventListener('click',e=>{if(e.target===$('settings'))$('settings').close()});$('settings').addEventListener('close',()=>{asked=''});
 // ---- battle screen
 function launch(con){B=startBattle(S,con);B.S=S;FX.list=[];FX.rec={me:[],foes:[]};lastCon=con;boom('bell',1);const seg=(act,o)=>`<div class="seg">${o.map(([v,n])=>`<button data-act="${act}" data-arg="${v}">${n}</button>`).join('')}</div>`;
  $('hud').innerHTML=['me','foe'].map(w=>`<div><b id="${w}t">${esc(w==='me'?S.paint.name||'Unnamed':con.foe.name)}</b><span id="${w}n"></span><div class="bar" id="${w}b"><i></i></div><div class="st" id="${w}s"></div></div>`).join('');
@@ -130,10 +142,10 @@ const cv=$('cv'),cx=cv.getContext('2d');let cw=0,ch=0;
 function resize(){const r=$('scene').getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);cw=r.width;ch=r.height;cv.width=cw*d;cv.height=ch*d;cx.setTransform(d,0,0,d,0,0)}
 const ro=new ResizeObserver(()=>{resize();if(!B)drawPort(cx,cw,ch,S,T);placeMarks()});ro.observe($('scene'));
 let T=0,was=0;function frame(now){const dt=Math.min(.05,(now-was)/1000||0);was=now;T+=dt;
- if(B){for(let i=0;i<fast;i++)step(B,dt);if(B.over){B.end=B.end??2.4;B.end-=dt}
+ if(B&&$('settings').open){}else if(B){for(let i=0;i<fast;i++)step(B,dt);if(B.over){B.end=B.end??2.4;B.end-=dt}
   for(const u of[B.me,...B.foes])if(u.hp<=0)u.sink=Math.min(1,(u.sink||0)+dt*.45);
   drawBattle(cx,cw,ch,B,T,dt*fast);syncDeck();if(B.over&&B.end<=0)finish()}
  else{drawPort(cx,cw,ch,S,still?1:T);if(!still)bigFlag();if(placed!==S.hull){placed=S.hull;placeMarks()}}requestAnimationFrame(frame)}
 let placed=-1;const themeW=new MutationObserver(()=>render());themeW.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});document.fonts?.ready.then(()=>render());
-function boot(d){let l=null;try{l=JSON.parse(localStorage.getItem(KEY))}catch{}adopt(l);if(d?.S&&newer(d.S,S)>0)adopt(d.S);if(d?.tab&&V[d.tab])tab=d.tab;resize();render();requestAnimationFrame(frame);cloud()}
+function boot(d){let l=null;try{l=JSON.parse(localStorage.getItem(KEY))}catch{}adopt(l);if(d?.S&&newer(d.S,S)>0)adopt(d.S);if(d?.tab&&V[d.tab])tab=d.tab;resize();render();newsDot();requestAnimationFrame(frame);cloud()}
 {const h=window.claude?.hot;h?.snapshot?.(()=>({S,tab}));h?.ready?h.ready(boot):boot(h?.data??{})}
