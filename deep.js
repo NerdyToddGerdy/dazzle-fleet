@@ -81,6 +81,8 @@ function drawCargo(c,x,y,s,d,k,t,o={}){c.save();c.translate(x,y);c.scale(s*d,s);
  poly(c,[[-100,-24],[-92,12],[86,12],[104,-26],[90,-20],[-60,-20]],col);poly(c,[[-94,3],[-92,12],[86,12],[91,3]],'#8d2d1a');c.fillStyle=grad(c,0,-22,0,12,[0,SUN+'50'],[.5,SUN+'00'],[1,dark(.5)]);c.beginPath();c.moveTo(-100,-24);c.lineTo(-92,12);c.lineTo(86,12);c.lineTo(104,-26);c.lineTo(90,-20);c.fill();c.restore()}
 const RAIDER={...PAINT0,name:'',num:'',hull:'#5b4a44',trim:'#c9452a',flag:'#16181a',emb:'skull',pat:'stripe'};
 // Shared bits of the two underwater views
+// Where the surface sits: low enough that the tallest ship and her flag clear the status boxes. top is how far down those reach.
+const seaLine=(top,H,s,p)=>Math.max(150,top+14+s*(H.H+Math.max(...H.sup.map(q=>q[2]+q[3]))+40+Math.max(0,(p.fz||1)-1)*21));
 function deepSea(c,w,h,SEA,t,sky){const P=SKIES[sky];lightFrom(sky);backdrop(c,w,SEA+30,P,t,SEA-6,false);const q=c.createLinearGradient(0,SEA,0,h);q.addColorStop(0,'#1f7480');q.addColorStop(.22,'#0c4650');q.addColorStop(1,'#03141a');c.fillStyle=q;c.fillRect(-20,SEA,w+40,h);
  c.fillStyle='#dff8f210';for(let i=0;i<5;i++){const x=w*(.1+i*.22)+Math.sin(t*.3+i)*20;c.beginPath();c.moveTo(x,SEA);c.lineTo(x+34,SEA);c.lineTo(x-50,h*.8);c.lineTo(x-130,h*.8);c.fill()}
  c.fillStyle='#020d11';c.beginPath();c.moveTo(-20,h+20);for(let x=-20;x<=w+20;x+=24)c.lineTo(x,h-16-Math.sin(x*.013)*9-Math.abs(Math.sin(x*.031))*13);c.lineTo(w+20,h+20);c.fill()}

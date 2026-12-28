@@ -1,7 +1,7 @@
 // The two submarine battles, seen from the side. Hunt: you are on the surface, looking for them. Prowl: you are the submarine.
 // Each battle is an object with make, step, draw, tap, act (buttons), hud and sync. q (0 to 1) is how hard this level is.
 const Hunt=(()=>{const R=Math.random;let g,SEA=150;
-const make=(w,h,S)=>{SEA=w<800?235:150;const r=S.deep.rank.hunt,q=rise(r),v=captView(S),H=HULLS[v.hull],so=gear(S,'sonar'),ra=gear(S,'racks'),n=3+(r>=5)+(r>=12);return g={w,h,t:0,q,view:{hull:v.hull,paint:v.paint,mounts:v.mounts.map(u=>u&&arm(v,u))},half:H.L*.23+6,x:w*.5,v:0,dir:0,hp:100,ping:0,rings:[],quiet:0,chMax:4+Math.floor(ra/3),ch:4,chT:0,drops:[],torps:[],fx:[],over:null,shake:0,
+const make=(w,h,S,top=95)=>{const r=S.deep.rank.hunt,q=rise(r),v=captView(S),H=HULLS[v.hull];SEA=seaLine(top,H,.46,v.paint);const so=gear(S,'sonar'),ra=gear(S,'racks'),n=3+(r>=5)+(r>=12);return g={w,h,t:0,q,view:{hull:v.hull,paint:v.paint,mounts:v.mounts.map(u=>u&&arm(v,u))},half:H.L*.23+6,x:w*.5,v:0,dir:0,hp:100,ping:0,rings:[],quiet:0,chMax:4+Math.floor(ra/3),ch:4,chT:0,drops:[],torps:[],fx:[],over:null,shake:0,
  speed:(168-v.hull*13)*(1+crewB(S,'engineer')/100),hurt:13*(1+.35*q)/(1+v.hull*.15+crewB(S,'bosun')/100),pingCd:4.5*(1-.04*so)/(1+crewB(S,'captain')/200),show:3.6*(1+.08*so)*(1+crewB(S,'spotter')/50),load:2.1*(1-.04*ra),blast:58*(1+.04*ra),fire:1.4/(1+.25*q),
  subs:Array.from({length:n},(_,i)=>({x:w*(.12+.76*i/(n-1)),y:SEA+(h-SEA)*[.4,.62,.85,.5,.74][i],d:i%2?-1:1,sp:(16+i%3*5)*(1+.4*q),hp:i===2?2:1,big:i===2,ghost:null,fire:7+i*4,noise:0,sink:0}))}};
 const live=()=>g.subs.filter(s=>s.hp>0);
@@ -29,15 +29,15 @@ function draw(c,t){const{w,h}=g;if(!still)c.translate(Math.sin(t*60)*g.shake,Mat
  for(const d of g.drops){const x=d.u<1?d.x0+(d.x-d.x0)*Math.min(1,d.u):d.x;c.fillStyle='#ffd257';c.beginPath();c.roundRect(x-6,d.y-7,12,14,3);c.fill();if(d.u>=1){c.strokeStyle='#ffd25777';c.lineWidth=2;c.setLineDash([4,6]);c.beginPath();c.moveTo(x,d.y+10);c.lineTo(x,d.to);c.stroke();c.setLineDash([]);c.beginPath();c.arc(x,d.to,9,0,7);c.stroke()}}
  c.save();c.translate(g.x,SEA+4+(still?0:Math.sin(t*1.4)*2));c.rotate(g.v*.0002+(g.over==='lost'?.25*Math.min(1,g.end||0):0));c.scale(.46*(g.face=g.v<-14?-1:g.v>14?1:g.face||1),.46);drawShip(c,g.view,{t,hp:g.hp/100});c.restore();sea(c,w,SEA+22,SEA+6,2.4,t,1,'#2b8f97aa');deepFx(c,g.fx)}
 return{make,step,act,draw,get g(){return g},live,get SEA(){return SEA},
- hud:()=>[[g.view.paint.name||HULLS[g.view.hull].name,g.hp/100,''],[`${live().length} ${live().length===1?'submarine':'submarines'} left`,null,g.quiet>1?'Listening: yellow rings are engine noise':'Moving: too noisy to listen']],
- rules:['<b>Ping</b> to light them up for a moment. They hear it, and shoot back.','<b>Tap the water</b> to throw a depth charge to that spot. Aim ahead of them, because it takes time to sink.','<b>Move</b> to dodge torpedoes. <b>Hold still</b> to hear their engines.'],
+ hud:()=>[[g.view.paint.name||HULLS[g.view.hull].name,g.hp/100,''],[`${live().length} ${live().length===1?'submarine':'submarines'} left`,null,g.quiet>1?'Listening for engines':'Too noisy to listen']],
+ rules:['<b>Ping</b> to light them up for a moment. They hear it, and shoot back.','<b>Tap the water</b> to throw a depth charge to that spot. Aim ahead of them, because it takes time to sink.','<b>Move</b> to dodge torpedoes. <b>Hold still</b> to hear their engines, shown as yellow rings.'],
  won:'The sea is quiet. Every submarine is on the bottom.',lost:'One torpedo too many. A tug brought you home, and the navy paid for the repairs.',
  ctl:()=>`<div class="pads three"><button data-hold="left">◀ Left</button><button class="go" data-act="xdo" data-arg="ping" id="xping"><i></i>Ping<small>They hear it too</small></button><button data-hold="right">Right ▶</button></div><p class="dim" id="xtip"></p>`,
  sync(){const b=$('xping');b.disabled=g.ping>0;b.firstChild.style.transform=`scaleX(${1-g.ping/g.pingCd})`;put($('xtip'),`Depth charges ready: ${g.ch} of ${g.chMax}. Tap the water to drop one. Keys: arrows to move, space to ping, D to drop straight down.`)},
  tap:(x,y)=>act.drop(x,y),keys:{ArrowLeft:'left',ArrowRight:'right',' ':'ping',d:'quick'}}})();
 
 const Prowl=(()=>{const R=Math.random;let g,SEA=150;
-const make=(w,h,S)=>{SEA=w<800?235:150;const r=S.deep.rank.prowl,q=rise(r),tu=gear(S,'tubes'),n=6,esc=1+(r>=3)+(r>=8);
+const make=(w,h,S,top=95)=>{SEA=seaLine(top,HULLS[1],.3,RAIDER);const r=S.deep.rank.prowl,q=rise(r),tu=gear(S,'tubes'),n=6,esc=1+(r>=3)+(r>=8);
  return g={w,h,t:0,q,paint:{...deepPaint(S,S.deep.boat),num:S.paint.num},x:w*.5,y:SEA+(h-SEA)*.62,vx:0,vy:0,keys:{},face:1,hp:100,max:2+Math.floor(tu/4),tubes:2,tubeT:0,load:4.6*(1-.04*tu),heard:0,mark:null,markT:0,left:110,need:5,sunk:0,hurt:15*(1+q)*(1-.04*gear(S,'shell')),hush:1-.05*gear(S,'quiet'),fish:[],drops:[],rings:[],fx:[],over:null,shake:0,
  ships:[...Array.from({length:n},(_,i)=>({cargo:1,k:i,x:w*(.1+.8*i/(n-1)),d:i%2?-1:1,sp:(27+i%3*9)*(1+.7*q),half:44,sink:0})),...Array.from({length:esc},(_,i)=>({x:w*(esc>1?.15+.7*i/(esc-1):.85),d:-1,sp:58*(1+.4*q),half:42,cd:4,sink:0}))]}};
 const live=()=>g.ships.filter(s=>!s.dead),hold=k=>on=>{g.keys[k]=!!on};
@@ -62,7 +62,7 @@ function draw(c,t){const{w,h}=g;if(!still)c.translate(Math.sin(t*60)*g.shake,Mat
  for(const o of g.fish)torpedo(c,o,t,'#9ff5e4');for(const d of g.drops){c.fillStyle='#ffd257';c.beginPath();c.roundRect(d.x-6,d.y-7,12,14,3);c.fill()}
  c.globalAlpha=.16;c.fillStyle='#9ff5e4';c.beginPath();c.ellipse(g.x,g.y,86,44,0,0,7);c.fill();c.globalAlpha=1;drawBoat(c,g.x,g.y,.92,g.face,g.paint,t,{tilt:clamp(g.vy*.0016,-.14,.14)+(g.over==='lost'&&!g.late?.3:0)});deepFx(c,g.fx)}
 return{make,step,act,draw,get g(){return g},live,get SEA(){return SEA},
- hud:()=>[[g.paint.name||'Your submarine',g.hp/100,g.heard>.7?'They know where you are!':g.heard>.4?'They hear something':'Silent'],[`Sunk ${g.sunk} of ${g.need} supply ships`,null,`${Math.ceil(g.left)} seconds until they escape`]],
+ hud:()=>[[g.paint.name||'Your submarine',g.hp/100,g.heard>.7?'They found you!':g.heard>.4?'They hear something':'Silent'],[`Sunk ${g.sunk} of ${g.need} ships`,null,`${Math.ceil(g.left)} seconds left`]],
  rules:['<b>Tap a ship</b> to fire a torpedo. Aim ahead of it, because torpedoes take time to arrive.','<b>Moving and firing make noise.</b> If the escorts hear you, they drop depth charges where they last heard you.','<b>Dive deep and hold still</b> to go quiet. Rise to make a quicker shot.','Sink five supply ships before time runs out. Escorts count for nothing, but sinking one buys you peace.'],
  won:'Five supply ships gone, and they never saw you.',get lost(){return g.late?'The convoy got away. Your boat is home safe.':'The escorts found you. You limped home, and the navy paid for the repairs.'},
  ctl:()=>`<div class="noise"><b>Noise</b><div class="bar"><i id="xnoise"></i></div></div><div class="pads"><button data-hold="left">◀ Left</button><button data-hold="up">▲ Rise</button><button data-hold="down">▼ Dive</button><button data-hold="right">Right ▶</button></div><p class="dim" id="xtip"></p>`,

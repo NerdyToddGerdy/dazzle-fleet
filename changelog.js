@@ -1,6 +1,8 @@
 // What's new, in plain words for players. The newest release comes first, and its version is the game's version.
 // Same shape as GerdQuest Calendar's src/changelog.ts: version, ISO date, a short headline, and what changed.
 const CHANGELOG=[
+ {version:'0.13.1',date:'2026-12-28',title:'Ship in sight',changes:[
+  'Fixed: the status boxes could hide your ship in Submarine hunt, most of all on tablets and with the biggest ships.']},
  {version:'0.13.0',date:'2026-12-28',title:'Under the sea and in the air',changes:[
   'Submarine hunt: ping with sonar, listen for engines and drop depth charges on submarines hiding in the dark.',
   'Silent hunter: now you are the submarine. Torpedo supply ships, then dive and go quiet before the escorts find you.',
