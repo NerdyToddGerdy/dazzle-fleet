@@ -74,7 +74,7 @@ const PAINT0={ps:'1',on:'all',trim2:'#f3f1e7',tower:'',guns:'',boot:'#b23a22',ba
  flag:'#cf3a1f',f2:'#17363c',f3:'#f3f1e7',fl:'solid',fs:'rect',fz:'1',emb:'star',ec:'#ffffff',ez:'1',ep:'mid',px:''};
 const DESIGNS=12; // saved looks; older saves with fewer are padded when they load
 function freshState(){const S={v:1,run:0,savedAt:0,battles:0,wins:0,coins:900,stage:1,hull:0,hp:300,sys:{plate:0,engine:0,fcs:0,loader:0,pumps:0},mods:[],arms:[{u:'a0',id:'deck',l:1}],mounts:['a0',null],
- crew:[{u:'c0',name:'Lucky Marlowe',role:'gunner',l:1,xp:0,t:0,s:7}],pool:[],paint:{name:'Resolute',num:'07',hull:'#8fa3a5',trim:'#17363c',pat:'dazzle',...PAINT0},own:['plain','stripe','dazzle','none'],mute:false,designs:Array(DESIGNS).fill(null)};
+ crew:[{u:'c0',name:'Lucky Marlowe',role:'gunner',l:1,xp:0,t:0,s:7}],pool:[],paint:{name:'Resolute',num:'07',hull:'#8fa3a5',trim:'#17363c',pat:'dazzle',...PAINT0},own:['plain','stripe','dazzle','none'],mute:false,story:{run:{},done:{}},designs:Array(DESIGNS).fill(null)};
  S.pool=recruits(S);return S}
 const crewB=(S,role)=>S.crew.filter(c=>c.role===role).reduce((a,c)=>a+crewVal(c),0);
 const crewVal=c=>Math.round(ROLES[c.role].per*c.l*TALENT[c.t][1]*10)/10;
@@ -113,7 +113,7 @@ function makeFoe(st,seed,lv,boss,dh=0){const r=rng(seed),hull=clamp(Math.floor((
 function side(o){return{...o,burn:0,evade:0,heal:0,parts:{guns:{hp:100,out:0},engine:{hp:100,out:0},bridge:{hp:100,out:0}},cds:o.arms.map((a,i)=>a?ARMS[a.id].cd*o.rl*(.35+.12*i):0)}}
 function startBattle(S,con){const all=con.fleet||[con.foe];return{con,sel:0,sunk:0,arrive:0,get foe(){return this.foes[this.sel]},t:0,range:62,go:0,target:'hull',auto:true,over:null,ev:[],shots:[],foeT:3,foeGo:0,foeTarget:'hull',cd:{evade:0,repair:0,salvo:0},
  me:side({hp:S.hp,max:maxHp(S),armor:HULLS[S.hull].armor+sysLv(S,'plate')*6,eva:HULLS[S.hull].eva+sysLv(S,'engine')*2+crewB(S,'engineer'),acc:sysLv(S,'fcs')*3+crewB(S,'spotter'),mul:1+crewB(S,'gunner')/100,rl:1-sysLv(S,'loader')*.05,arms:S.mounts.map(u=>u?{...arm(S,u)}:null),spd:7+sysLv(S,'engine')*.7,fix:.12+sysLv(S,'pumps')*.02,ord:1+crewB(S,'captain')/100}),
- foes:all.map((f,i)=>({...side({hp:f.max,max:f.max,armor:f.armor,eva:f.eva,acc:f.acc,mul:f.mul,rl:1,arms:f.mounts,spd:5,fix:0,ord:1}),ship:f,sink:0,wait:!!con.fleet&&i===all.length-1}))}}
+ foes:all.map((f,i)=>({...side({hp:f.max,max:f.max,armor:f.armor,eva:f.eva,acc:f.acc,mul:f.mul,rl:1,arms:f.mounts,spd:5,fix:0,ord:1}),ship:f,sink:0,wait:!!con.fleet&&!con.open&&i===all.length-1}))}}
 const active=u=>!u.wait&&u.hp>0;
 function pick(B,i){if(B.foes[i]&&active(B.foes[i])){B.sel=i;return true}return false}
 const ORD={evade:['Evade','+35% dodge for 6 s',18],repair:['Repair party','Patch hull, put out fires',26],salvo:['Full salvo','Reload every gun now',30]};
@@ -148,4 +148,4 @@ function settle(S,B,how){const c=B.con,won=how==='won',o={how,sunk:0,bounty:0,bo
  if(how==='lost'&&c.fleet)o.sunk=Math.round(c.pay*.12*B.sunk);const due=S.crew.reduce((a,x)=>a+wage(x),0),have=S.coins+o.sunk+o.bounty+o.bonus+o.clean;o.wages=Math.min(due,have);o.unpaid=due>have;S.coins=have-o.wages;
  S.hp=Math.round(Math.max(how==='lost'?.35*B.me.max:1,B.me.hp));
  o.xp=how==='fled'||o.unpaid?0:Math.round((22+9*c.stage)*(won?1:.5));for(const x of S.crew){if(x.l>=CMAX)continue;x.xp+=o.xp;while(x.l<CMAX&&x.xp>=xpNeed(x.l)){x.xp-=xpNeed(x.l);x.l++;o.ups.push([x.name,x.l])}}
- if(won){S.wins++;if(c.stage>=S.stage){S.stage=c.stage+1;o.newStage=S.stage}}S.hp=Math.min(S.hp,maxHp(S));S.pool=recruits(S);return o}
+ if(won){S.wins++;if(!c.story&&c.stage>=S.stage){S.stage=c.stage+1;o.newStage=S.stage}}S.hp=Math.min(S.hp,maxHp(S));if(c.story)storySettle(S,c,won,o);S.pool=recruits(S);return o}

@@ -9,6 +9,7 @@ Build a warship, arm it, paint it, hire a crew and take it into battle. Spend wh
 - Five hulls, nine weapons and a tech tree of 38 named parts that unlocks each new ship
 - Real-time battles where you set range, targets and orders
 - Fleet actions: sink the escorts and the flagship appears
+- Three story campaigns with scenes between battles
 - Six crew roles that level up, with higher wages to match
 - Camouflage, bow art, rigging and a flag designer you can draw in
 
@@ -19,6 +20,7 @@ There is no build step. Open `index.html` in a browser. Progress is saved in tha
 | File | What it holds |
 | --- | --- |
 | `engine.js` | Game data, costs and the battle simulation |
+| `story.js` | Campaign chapters, words and rewards |
 | `flag.js` | Flag layouts, shapes and emblems |
 | `draw.js` | Ships, weapons, sea and sky, drawn on canvas |
 | `changelog.js` | Release notes shown in Settings. Add each release at the top; its version is the game's version |

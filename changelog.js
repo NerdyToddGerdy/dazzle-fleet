@@ -1,6 +1,11 @@
 // What's new, in plain words for players. The newest release comes first, and its version is the game's version.
 // Same shape as GerdQuest Calendar's src/changelog.ts: version, ISO date, a short headline, and what changed.
 const CHANGELOG=[
+ {version:'0.9.0',date:'2026-12-28',title:'Tales of the coast',changes:[
+  'New Campaign tab: three stories told over 15 battles, separate from the quick battles in Missions.',
+  'A short scene sets up every battle, with its own sky and weather and a word from your crew.',
+  'Stop after any chapter and carry on later. Your crew patches part of the hull between chapters.',
+  'Finish a campaign to win coins and bow art that money can’t buy.']},
  {version:'0.8.0',date:'2026-12-28',title:'The tech tree',changes:[
   'The Shipyard is now a tech tree. Every ship has its own named parts, from 4 on the corvette to 11 on the dreadnought.',
   'Parts connect from top to bottom: fit one to open the parts below it.',
