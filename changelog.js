@@ -1,6 +1,11 @@
 // What's new, in plain words for players. The newest release comes first, and its version is the game's version.
 // Same shape as GerdQuest Calendar's src/changelog.ts: version, ISO date, a short headline, and what changed.
 const CHANGELOG=[
+ {version:'0.11.0',date:'2026-12-28',title:'Ten more voyages',changes:[
+  'Ten new campaigns with 48 battles, for 13 in all. Each one opens when you finish the one before it.',
+  'New friends and old enemies, plus rain and northern lights.',
+  'Every new campaign has its own bow badge to win, from a compass to a sunrise.',
+  'Campaign strength no longer climbs forever, so every story can be won however far you have sailed.']},
  {version:'0.10.0',date:'2026-12-28',title:'One long voyage',changes:[
   'Campaigns are now sailed in one go, with no harbour and no repair yard between battles.',
   'Lose, retreat or give up, and the story starts again from chapter 1.',

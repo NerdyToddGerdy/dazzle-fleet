@@ -10,6 +10,18 @@ function shade(c,x,y,w,h,f=1,rad=0){c.fillStyle=grad(c,f>0?x+w:x,y,f>0?x:x+w,y+h
 // the ship's shadow on the water, and the glints on its bright side
 function waterShade(c,q,t){for(let i=0;i<5;i++){const w=q.H.L*q.s*(.95-i*.15),h=(5-i*.5)*q.s+1,y=q.y+(5+i*7)*q.s,x=q.x-q.f*i*8*q.s+(still?0:Math.sin(t*1.6+i*1.4)*3);c.fillStyle=dark(.34-i*.055);c.beginPath();c.roundRect(x-w/2,y,w,h,h/2);c.fill()}
  c.fillStyle=SUN;for(let i=0;i<4;i++){c.globalAlpha=.34-i*.06;const w=(34-i*6)*q.s;c.fillRect(q.x+q.f*(q.H.L*(.5-i*.02)*q.s)-w/2+(still?0:Math.sin(t*2+i*2)*4),q.y+(6+i*8)*q.s,w,1.6)}c.globalAlpha=1}
+// Bow badges won in campaigns: colour and shape, in a 24 by 24 box
+const BADGE={
+ compass:[['#f3f1e7','M12 1a11 11 0 100 22 11 11 0 000-22zm0 3a8 8 0 110 16 8 8 0 010-16z'],['#ff6b4a','M12 4l3 8H9z'],['#ffffff','M12 20l3-8H9z']],
+ shell:[['#ffb8a3','M12 21L2 12C1 5 6 2 12 2s11 3 10 10z'],['#d9775f','M11.500 20L7 4h1.500zM12.500 20L17 4h-1.500zM11.300 3h1.400v17h-1.400z'],['#ffffff','M12 14a4 4 0 100 8 4 4 0 000-8z']],
+ bell:[['#ffd257','M10.500 1h3v3c4 1 5 4 5 8 0 3 1 4 3 6v1h-19v-1c2-2 3-3 3-6 0-4 1-7 5-8z'],['#ff9a3c','M9 20h6a3 3 0 01-6 0z']],
+ cup:[['#e8eef0','M6 2h12v7a6 6 0 01-12 0zM10.800 14h2.400v5h-2.400zM7 19h10v3H7z'],['#ffd257','M6 4H1v3c0 3 2 5 5 5v-2C4 10 3 9 3 7V6h3zM18 4h5v3c0 3-2 5-5 5v-2c2 0 3-1 3-3V6h-3z']],
+ dove:[['#ffffff','M2 9c4 0 6 1 8 3l2-10c5 2 7 6 6 10l4 1-4 2c-2 5-7 7-12 5l3-3c-4-1-6-4-7-8z'],['#7ed08a','M18 17c3 0 4 2 4 5-3 0-5-2-4-5z']],
+ moon:[['#e9f4ee','M15 2a10 10 0 100 20c2 0 4-1 5-2A9 9 0 0115 2z'],['#9fe6df','M19 6l1 3 3 1-3 1-1 3-1-3-3-1 3-1z']],
+ bolt:[['#ffd257','M14 1L4 14h6l-2 9 12-14h-7z']],
+ trident:[['#5fd8c9','M10.800 8h2.400v15h-2.400zM12 0l3 6-1.800 2h-2.400L9 6zM2 3l4 1-1 3c0 4 3 5 7 5s7-1 7-5l-1-3 4-1v5c0 5-4 7-10 7S2 13 2 8z']],
+ mountain:[['#8a5a48','M1 22L9 8h6l8 14z'],['#ff6b3c','M9 8h6l1.500 3-2 3-2-2-2 5-2-6z'],['#ffd257','M12 0l2 5-2 2-2-2zM5 2l3 3-1 2zM19 2l-3 3 1 2z']],
+ sunrise:[['#ffd257','M4 15a8 8 0 0116 0zM11 1h2v4h-2zM2 6l2-1 3 3-2 1zM22 6l-2-1-3 3 2 1z'],['#5fd8c9','M1 16.500h22v2H1zM4 20h16v2H4z']]};
 const deckY=(H,x)=>{const u=x/(H.L/2);return-(H.H+(u>0?u*u*H.H*.5:u*u*H.H*.12))};
 function hullPath(c,H){const a=H.L/2;c.beginPath();c.moveTo(-a,deckY(H,-a));for(let x=-a;x<=a;x+=a/12)c.lineTo(x,deckY(H,x));c.lineTo(a+6,-H.H*1.52);c.quadraticCurveTo(a-6,-H.H*.6,a-15,12);c.lineTo(-a+16,12);c.quadraticCurveTo(-a+2,2,-a,deckY(H,-a));c.closePath()}
 const poly=(c,p,f)=>{c.fillStyle=f;c.beginPath();p.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fill()};
@@ -75,6 +87,7 @@ function drawShip(c,sh,o={}){const H=HULLS[sh.hull],p=sh.paint,t=o.t||0,a=H.L/2;
  if(p.bow==='laurel'){c.strokeStyle='#ffd257';c.lineWidth=2.6;for(let i=0;i<3;i++){c.beginPath();c.arc(a-40-i*15,-H.H*.45,14,-2.5,.3);c.stroke()}}
  {const q=H.H/24,y=-H.H*.68;if(p.bow==='flames')for(const[k,f]of[[1,'#e8502a'],[.72,'#ffb02e'],[.42,'#fff1b0']]){c.fillStyle=f;c.beginPath();c.moveTo(a+6,-H.H*1.6);c.lineTo(a+6,14);c.lineTo(a-30*q*k,14);for(let i=0;i<4;i++){c.lineTo(a-(96-i*9)*q*k,4-i*9*q);c.lineTo(a-(38-i*3)*q*k,-i*9*q-1)}c.lineTo(a-30*q*k,-H.H*1.6);c.fill()}
  if(p.bow==='crest'){c.fillStyle=p.flag;c.beginPath();c.arc(a-36*q,y,12*q,0,7);c.fill();c.lineWidth=2*q;c.strokeStyle='#fff';c.stroke();if(p.emb!=='noemb')emblem(c,p.emb,a-36*q,y,8*q,p.ec||'#fff',p.flag)}
+ if(BADGE[p.bow]){const k=.92*q,x=a-42*q,z=y-1*q;c.save();c.translate(x,z);c.scale(k,k);c.fillStyle='#12333c';c.beginPath();c.arc(0,0,10.5,0,7);c.fill();c.strokeStyle='#ffd257';c.lineWidth=1.3;c.stroke();c.scale(.66,.66);c.translate(-12,-12);for(const[f,d]of BADGE[p.bow]){c.fillStyle=f;c.fill(new Path2D(d))}c.restore()}
  if(p.bow==='lantern'){c.save();c.translate(a-42*q,y-1*q);c.scale(.7,.7);c.translate(-(a-42*q),-(y-9*q));const x=a-42*q,z=y-9*q;c.fillStyle='#12333c';c.beginPath();c.arc(x,z,14.5*q,0,7);c.fill();c.fillStyle='#ffd25766';c.beginPath();c.arc(x,z,11*q,0,7);c.fill();c.strokeStyle='#ffd257';c.lineWidth=1.8*q;c.beginPath();c.arc(x,z-8*q,3.4*q,Math.PI,0);c.stroke();c.fillStyle='#17262a';c.fillRect(x-5.5*q,z-8*q,11*q,3*q);c.fillRect(x-5.5*q,z+6*q,11*q,3*q);c.fillStyle='#ffe08a';c.fillRect(x-4.2*q,z-5*q,8.4*q,11*q);c.fillStyle='#ff9a3c';c.beginPath();c.ellipse(x,z+1.5*q,2*q,3.8*q,0,0,7);c.fill();c.restore()}
  if(p.bow==='polestar'){c.save();c.translate(a-42*q,y-1*q);c.scale(.7,.7);c.translate(-(a-42*q),-(y-7*q));const x=a-42*q,z=y-7*q;c.fillStyle='#12333c';c.beginPath();c.arc(x,z,13.5*q,0,7);c.fill();c.strokeStyle='#ffd257';c.lineWidth=1.6*q;c.stroke();for(const[r,k,f]of[[8,.785,'#9fe6df'],[12.5,0,'#ffffff']]){c.fillStyle=f;c.beginPath();for(let i=0;i<8;i++){const m=(i%2?r*.24:r)*q,w=k+i*Math.PI/4;c.lineTo(x+Math.cos(w)*m,z+Math.sin(w)*m)}c.fill()}c.restore()}
  if(p.bow==='crown'){c.save();c.translate(a-44*q,y-1*q);c.scale(.7,.7);c.translate(-(a-44*q),-(y-8.500*q));const x=a-44*q,z=y-7*q;c.strokeStyle='#17262a';c.lineWidth=4*q;c.lineJoin='round';c.beginPath();for(const[X,Y]of[[-13,8],[-15,-7],[-7,0],[0,-11],[7,0],[15,-7],[13,8]])c.lineTo(x+X*q,z+Y*q);c.closePath();c.stroke();c.fillStyle='#ffd257';poly(c,[[x-13*q,z+8*q],[x-15*q,z-7*q],[x-7*q,z],[x,z-11*q],[x+7*q,z],[x+15*q,z-7*q],[x+13*q,z+8*q]],'#ffd257');c.fillStyle='#cf3a1f';c.fillRect(x-13*q,z+3.500*q,26*q,2.6*q);for(const[X,Y]of[[-15,-8],[0,-12],[15,-8]]){c.beginPath();c.arc(x+X*q,z+Y*q,2.3*q,0,7);c.fill()}c.restore()}
@@ -150,6 +163,8 @@ function drawBattle(c,W,H,B,t,dt){const sky=B.con.sky||Object.keys(SKIES)[[0,2,3
 // Fog, snow or embers over a story scene or battle
 function weather(c,W,H,k,t){if(!k)return;const m=still?0:t;c.save();
  if(k==='fog')for(let i=0;i<6;i++){const y=H*(.4+i*.085),w=W*.95,x=((i*.37*W+m*(9+i*4)*(i%2?1:-1))%(W*2)+W*2)%(W*2)-w*.55;c.fillStyle=grad(c,x,0,x+w,0,[0,'#dfe8e000'],[.5,'#dfe8e05c'],[1,'#dfe8e000']);c.fillRect(x,y,w,H*.1)}
+ else if(k==='rain'){c.strokeStyle='#dfeff2';c.lineWidth=1.2;c.globalAlpha=.38;c.beginPath();for(let i=0,n=Math.min(150,W*H/3600);i<n;i++){const v=.7+(i*37%50)/80,x=(((i*193.7-m*150*v)%(W+40))+W+40)%(W+40),y=(i*127.3+m*620*v)%(H+30)-15;c.moveTo(x,y);c.lineTo(x-4*v,y+16*v)}c.stroke()}
+ else if(k==='aurora'){c.globalCompositeOperation='screen';for(let b=0;b<3;b++){const C=['#3fd8a0','#4fb8d8','#9a6fe0'][b];c.beginPath();const at=x=>H*(.1+b*.07)+Math.sin(x/W*5+m*.25+b*2)*H*.05+Math.sin(x/W*13-m*.4+b)*H*.015;for(let x=0;x<=W+20;x+=20)c.lineTo(x,at(x));for(let x=W+20;x>=0;x-=20)c.lineTo(x,at(x)+H*.2);c.fillStyle=grad(c,0,H*(.08+b*.07),0,H*(.32+b*.07),[0,C+'00'],[.3,C+'70'],[1,C+'00']);c.fill()}}
  else{const snow=k==='snow',n=Math.min(110,W*H/5200);for(let i=0;i<n;i++){const v=.5+(i*37%50)/50,x=(((i*193.7+m*(snow?-26:34)*v+Math.sin(m+i)*9)%W)+W)%W,y=((i*127.3+m*(snow?52:-38)*v)%H+H)%H;c.globalAlpha=snow?.8:.35+.45*Math.abs(Math.sin(m*2+i));c.fillStyle=snow?'#ffffff':i%3?'#ff9a4c':'#ffe08a';c.beginPath();c.arc(x,y,(snow?1.9:1.6)*v+.5,0,7);c.fill()}}c.restore()}
 // A story scene: your ship sailing past, with the enemy as shapes on the horizon. k runs from 0 as she sails in.
 function drawScene(c,W,H,q,S,t,k){const P=SKIES[q.sky],hz=H*.56,h=HULLS[S.hull],y=H*.78;lightFrom(q.sky);backdrop(c,W,H,P,t,hz,!!q.port);

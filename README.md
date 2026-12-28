@@ -9,7 +9,7 @@ Build a warship, arm it, paint it, hire a crew and take it into battle. Spend wh
 - Five hulls, nine weapons and a tech tree of 38 named parts that unlocks each new ship
 - Real-time battles where you set range, targets and orders
 - Fleet actions: sink the escorts and the flagship appears
-- Three story campaigns with scenes between battles
+- Thirteen story campaigns with scenes between battles
 - Six crew roles that level up, with higher wages to match
 - Camouflage, bow art, rigging and a flag designer you can draw in
 
