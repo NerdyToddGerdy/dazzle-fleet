@@ -1,1 +1,24 @@
-# dazzle-fleet
+# Dazzle Fleet
+
+Build a warship, arm it, paint it, hire a crew and take it into battle. Spend what you earn on repairs and upgrades, then sail again.
+
+**Play:** https://nerdytoddgerdy.github.io/dazzle-fleet/
+
+![A camouflaged warship in harbour](screenshot.jpg)
+
+- Five hulls, nine weapons and five ship systems to upgrade
+- Real-time battles where you set range, targets and orders
+- Fleet actions: sink the escorts and the flagship appears
+- Six crew roles that level up, with higher wages to match
+- Camouflage, bow art, rigging and a flag designer you can draw in
+
+## Run it locally
+
+There is no build step. Open `index.html` in a browser. Progress is saved in that browser.
+
+| File | What it holds |
+| --- | --- |
+| `engine.js` | Game data, costs and the battle simulation |
+| `flag.js` | Flag layouts, shapes and emblems |
+| `draw.js` | Ships, weapons, sea and sky, drawn on canvas |
+| `ui.js` | Screens, controls, saving and the main loop |
