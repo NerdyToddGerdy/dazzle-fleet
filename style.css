@@ -61,7 +61,7 @@ input{font:600 18px Saira,sans-serif;padding:9px 12px;min-height:46px;width:100%
 .pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}.pics button{display:grid;gap:5px;justify-items:center;padding:8px 4px;font-size:14px}.pics canvas{width:72px;height:45px}
 #grid{width:100%;max-width:640px;height:auto;aspect-ratio:24/15;touch-action:none;cursor:crosshair;border-radius:4px}
 
-.ships{grid-column:1/-1}.ships>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px}.ships button{background:var(--card);color:var(--ink);text-align:left;display:grid;gap:2px}.ships small{font-weight:400;font-size:13px}.ships .bar{background:var(--line);height:7px}.ships .bar i{background:var(--red)}
+.ships{grid-column:1/-1}.ships>div:not(.seg){display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px}.ships>div:not(.seg) button{background:var(--card);color:var(--ink);text-align:left;display:grid;gap:2px}.ships small{font-weight:400;font-size:13px}.ships .bar{background:var(--line);height:7px}.ships .bar i{background:var(--red)}
 .ships button[aria-pressed=true]{background:var(--sea);color:#fff}.ships button[aria-pressed=true] .bar i{background:#ffb39f}.ships button:disabled{opacity:.75}
 body.fight #cv{touch-action:manipulation}
 @media(min-width:620px){.missions{grid-template-columns:1fr 1fr}}
@@ -94,3 +94,6 @@ body.fight #cv{touch-action:manipulation}
 @media(max-width:380px){#tabs button{padding:8px 3px;font-size:13px}}
 .tale .bar{max-width:330px}
 .more{justify-content:center;align-items:center;text-align:center;background:none;border:2px dashed var(--line);min-height:180px}.more .num{font-size:52px;color:var(--ok)}.more p{max-width:26ch}
+
+.picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}.picks label{font-size:14px}select{font:600 15px Saira,sans-serif;width:100%;min-height:44px;padding:6px 8px;background:var(--bg);color:var(--ink);border:2px solid var(--line);border-radius:6px}
+.grand{grid-column:1/-1}.grand canvas{height:150px}.mine div p{margin:0;display:grid;gap:2px;background:var(--card);border-radius:6px;padding:8px 14px}.mine .bar i{background:var(--ok)}.mine .gone{opacity:.55}.mine .seg{margin-top:8px}

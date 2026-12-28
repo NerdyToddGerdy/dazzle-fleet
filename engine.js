@@ -74,7 +74,7 @@ const PAINT0={ps:'1',on:'all',trim2:'#f3f1e7',tower:'',guns:'',boot:'#b23a22',ba
  flag:'#cf3a1f',f2:'#17363c',f3:'#f3f1e7',fl:'solid',fs:'rect',fz:'1',emb:'star',ec:'#ffffff',ez:'1',ep:'mid',px:''};
 const DESIGNS=12; // saved looks; older saves with fewer are padded when they load
 function freshState(){const S={v:1,run:0,savedAt:0,battles:0,wins:0,coins:900,stage:1,hull:0,hp:300,sys:{plate:0,engine:0,fcs:0,loader:0,pumps:0},mods:[],arms:[{u:'a0',id:'deck',l:1}],mounts:['a0',null],
- crew:[{u:'c0',name:'Lucky Marlowe',role:'gunner',l:1,xp:0,t:0,s:7}],pool:[],paint:{name:'Resolute',num:'07',hull:'#8fa3a5',trim:'#17363c',pat:'dazzle',...PAINT0},own:['plain','stripe','dazzle','none'],mute:false,story:{run:{},done:{}},designs:Array(DESIGNS).fill(null)};
+ crew:[{u:'c0',name:'Lucky Marlowe',role:'gunner',l:1,xp:0,t:0,s:7}],pool:[],paint:{name:'Resolute',num:'07',hull:'#8fa3a5',trim:'#17363c',pat:'dazzle',...PAINT0},own:['plain','stripe','dazzle','none'],mute:false,navy:{rank:1,ships:{}},story:{run:{},done:{}},designs:Array(DESIGNS).fill(null)};
  S.pool=recruits(S);return S}
 const crewB=(S,role)=>S.crew.filter(c=>c.role===role).reduce((a,c)=>a+crewVal(c),0);
 const crewVal=c=>Math.round(ROLES[c.role].per*c.l*TALENT[c.t][1]*10)/10;
@@ -96,7 +96,7 @@ const armed=S=>S.mounts.some(u=>u&&arm(S,u).id!=='flak');
 const payFor=(s,m)=>Math.round(190*1.18**(s-1)*m/5)*5;
 
 function contracts(S){return[['Convoy escort','A weaker raider. Safe money.',-2,.8],['Raider duel','An even fight. Winning opens stronger waters.',0,1.15],['Flagship hunt','Tougher than you. Big purse.',2,1.6]].map(([kind,about,d,m],i)=>{
- const stage=Math.max(1,S.stage+d),lv=d<0&&S.stage<3?.7:1;return{kind,about,i,stage,pay:payFor(stage,m),foe:makeFoe(stage,S.battles*31+i*977+5,lv,i===2)}}).concat(fleetCon(S))}
+ const stage=Math.max(1,S.stage+d),lv=d<0&&S.stage<3?.7:1;return{kind,about,i,stage,pay:payFor(stage,m),foe:makeFoe(stage,S.battles*31+i*977+5,lv,i===2)}}).concat(fleetCon(S),S.navy&&S.hull?navyCon(S):[])}
 // A fleet: escorts together, then the flagship. Shares keep the whole action about as hard as one Raider duel.
 const FLEET={hp:.6,dps:.72,flagHp:.7,flagDps:.85};
 function fleetCon(S){const st=S.stage,n=st<6?2:3,lv=st<3?.8:1,sd=S.battles*31+4001,scale=(f,h,d)=>({...f,max:Math.round(f.max*h),mul:f.mul*d}),flag=scale(makeFoe(st,sd,lv,true),FLEET.flagHp,FLEET.flagDps);
@@ -111,34 +111,39 @@ function makeFoe(st,seed,lv,boss,dh=0){const r=rng(seed),hull=clamp(Math.floor((
  paint:{hull:pal[0],trim:pal[1],pat:['dazzle','stripe','splinter','plain','waves'][r()*5|0],flag:'#16181a',emb:'skull',bow:boss?'shark':'none',num:''}}}
 
 function side(o){return{...o,burn:0,evade:0,heal:0,parts:{guns:{hp:100,out:0},engine:{hp:100,out:0},bridge:{hp:100,out:0}},cds:o.arms.map((a,i)=>a?ARMS[a.id].cd*o.rl*(.35+.12*i):0)}}
-function startBattle(S,con){const all=con.fleet||[con.foe];return{con,sel:0,sunk:0,arrive:0,get foe(){return this.foes[this.sel]},t:0,range:62,go:0,target:'hull',auto:true,over:null,ev:[],shots:[],foeT:3,foeGo:0,foeTarget:'hull',cd:{evade:0,repair:0,salvo:0},
+function startBattle(S,con){const all=con.fleet||[con.foe];const B={con,mode:'focus',sel:0,sunk:0,arrive:0,get foe(){return this.foes[this.sel]},t:0,range:62,go:0,target:'hull',auto:true,over:null,ev:[],shots:[],foeT:3,foeGo:0,foeTarget:'hull',cd:{evade:0,repair:0,salvo:0},
  me:side({hp:S.hp,max:maxHp(S),armor:HULLS[S.hull].armor+sysLv(S,'plate')*6,eva:HULLS[S.hull].eva+sysLv(S,'engine')*2+crewB(S,'engineer'),acc:sysLv(S,'fcs')*3+crewB(S,'spotter'),mul:1+crewB(S,'gunner')/100,rl:1-sysLv(S,'loader')*.05,arms:S.mounts.map(u=>u?{...arm(S,u)}:null),spd:7+sysLv(S,'engine')*.7,fix:.12+sysLv(S,'pumps')*.02,ord:1+crewB(S,'captain')/100}),
- foes:all.map((f,i)=>({...side({hp:f.max,max:f.max,armor:f.armor,eva:f.eva,acc:f.acc,mul:f.mul,rl:1,arms:f.mounts,spd:5,fix:0,ord:1}),ship:f,sink:0,wait:!!con.fleet&&!con.open&&i===all.length-1}))}}
+ foes:all.map((f,i)=>({...side({hp:f.max,max:f.max,armor:f.armor,eva:f.eva,acc:f.acc,mul:f.mul,rl:1,arms:f.mounts,spd:5,fix:0,ord:1}),ship:f,sink:0,wait:!!con.fleet&&!con.open&&i===all.length-1}))};B.us=[B.me,...(con.navy?lineUp(S).map(h=>mateUnit(S,h)):[])];return B}
 const active=u=>!u.wait&&u.hp>0;
 function pick(B,i){if(B.foes[i]&&active(B.foes[i])){B.sel=i;return true}return false}
 const ORD={evade:['Evade','+35% dodge for 6 s',18],repair:['Repair party','Patch hull, put out fires',26],salvo:['Full salvo','Reload every gun now',30]};
-function hitChance(B,who,a,f=B.sel){const m=who==='me'?B.me:B.foes[f],e=who==='me'?B.foes[f]:B.me,w=ARMS[a.id];return clamp(w.acc+m.acc/100-(m.parts.bridge.out>0?.3:0)-(e.parts.engine.out>0?0:e.eva/100)-(e.evade>0?.35:0)-Math.abs(B.range-w.opt)*.006,.06,.97)}
-function fireGun(B,who,i,aimed,f=B.sel){if(!active(B.foes[f]))return false;const m=who==='me'?B.me:B.foes[f],a=m.arms[i];if(!a||a.id==='flak'||m.cds[i]>0||B.over)return false;const w=ARMS[a.id];m.cds[i]=w.cd*m.rl;
- const p=hitChance(B,who,a,f);B.ev.push({k:'fire',who,i,w,f});
- for(let n=0;n<w.n;n++)B.shots.push({who,f,i,w,n,u:-n*.09,dur:{shell:.95,torp:2.3,miss:1.7,rail:.18}[w.kind],hit:Math.random()<p,part:who==='me'?B.target:B.foeTarget,dmg:armDmg(a.id,a.l)*m.mul*(aimed?1.2:1)*(.88+Math.random()*.24),r:Math.random()});return true}
-function order(B,k){if(B.cd[k]>0||B.over)return false;const m=B.me;B.cd[k]=ORD[k][2]/m.ord;if(k==='evade')m.evade=6;if(k==='repair'){m.heal=4;m.burn=0;for(const p of Object.values(m.parts)){p.hp=100;p.out=0}}if(k==='salvo')m.cds=m.cds.map(()=>0);B.ev.push({k:'order',o:k});return true}
-function land(B,s){const ew=s.who==='me'?'foe':'me',e=ew==='me'?B.me:B.foes[s.f],f=s.f;if(e.hp<=0)s.hit=false;
- if((s.w.kind==='torp'||s.w.kind==='miss')&&s.hit){const f=e.arms.filter(a=>a&&a.id==='flak').reduce((q,a)=>q*(1-Math.min(.75,.4+a.l*.04)),1);if(Math.random()>f){B.ev.push({k:'stop',who:ew,s,f:s.f});return}}
- if(!s.hit){B.ev.push({k:'miss',who:ew,s,f});return}
+// g is which of our ships is shooting, or being shot at: 0 is the flagship
+function hitChance(B,who,a,f=B.sel,g=0){const m=who==='me'?B.us[g]:B.foes[f],e=who==='me'?B.foes[f]:B.us[g],w=ARMS[a.id];return clamp(w.acc+m.acc/100-(m.parts.bridge.out>0?.3:0)-(e.parts.engine.out>0?0:e.eva/100)-(e.evade>0?.35:0)-Math.abs(B.range-w.opt)*.006,.06,.97)}
+function fireGun(B,who,i,aimed,f=B.sel,g=0){if(!active(B.foes[f]))return false;const m=who==='me'?B.us[g]:B.foes[f],a=m.arms[i];if(!a||m.hp<=0||a.id==='flak'||m.cds[i]>0||B.over)return false;const w=ARMS[a.id];m.cds[i]=w.cd*m.rl;
+ const p=hitChance(B,who,a,f,g);B.ev.push({k:'fire',who,i,w,f,g});
+ for(let n=0;n<w.n;n++)B.shots.push({who,f,g,i,w,n,u:-n*.09,dur:{shell:.95,torp:2.3,miss:1.7,rail:.18}[w.kind],hit:Math.random()<p,part:who==='me'?B.target:B.foeTarget,dmg:armDmg(a.id,a.l)*m.mul*(g&&who==='me'&&B.mode==='screen'?.75:1)*(aimed?1.2:1)*(.88+Math.random()*.24),r:Math.random()});return true}
+function order(B,k){if(B.cd[k]>0||B.over)return false;B.cd[k]=ORD[k][2]/B.me.ord;for(const m of B.us){if(m.hp<=0)continue;if(k==='evade')m.evade=6;if(k==='repair'){m.heal=4;m.burn=0;for(const p of Object.values(m.parts)){p.hp=100;p.out=0}}if(k==='salvo')m.cds=m.cds.map(()=>0)}B.ev.push({k:'order',o:k});return true}
+function land(B,s){const ew=s.who==='me'?'foe':'me',g=s.g,e=ew==='me'?B.us[g]:B.foes[s.f],f=s.f;if(e.hp<=0)s.hit=false;
+ if((s.w.kind==='torp'||s.w.kind==='miss')&&s.hit){const f=e.arms.filter(a=>a&&a.id==='flak').reduce((q,a)=>q*(1-Math.min(.75,.4+a.l*.04)),1);if(Math.random()>f){B.ev.push({k:'stop',who:ew,s,f:s.f,g});return}}
+ if(!s.hit){B.ev.push({k:'miss',who:ew,s,f,g});return}
  let d=s.dmg*(s.w.pierce?1:100/(100+e.armor));const part=s.part!=='hull'&&e.parts[s.part];
- if(part){if(part.out<=0){part.hp-=d/e.max*620;if(part.hp<=0){part.out=9;part.hp=100;B.ev.push({k:'out',who:ew,part:s.part,f})}}d*=.72}
+ if(part){if(part.out<=0){part.hp-=d/e.max*620;if(part.hp<=0){part.out=9;part.hp=100;B.ev.push({k:'out',who:ew,part:s.part,f,g})}}d*=.72}
  if(s.w.burn&&Math.random()<.6)e.burn=6;
- e.hp-=d;B.ev.push({k:'hit',who:ew,s,d:Math.round(d),f})}
+ e.hp-=d;B.ev.push({k:'hit',who:ew,s,d:Math.round(d),f,g})}
+// Which of our ships an enemy shoots at. It sticks with one for a while, then thinks again.
+function aim(B,m,dt){if(B.us.length<2)return 0;m.aimT=(m.aimT||0)-dt;if(m.aimT<=0||!(B.us[m.aim]?.hp>0)){m.aimT=5+Math.random()*4;const w=B.us.map((u,i)=>u.hp<=0?0:i?1:B.mode==='screen'?.3:1.2);let r=Math.random()*w.reduce((a,x)=>a+x,0);m.aim=Math.max(0,w.findIndex(x=>x>0&&(r-=x)<=0))}return m.aim}
+const ownTarget=(B,g)=>{const l=B.foes.map((u,i)=>i).filter(i=>active(B.foes[i]));return l.length?l[g%l.length]:B.sel};
 function step(B,dt){if(B.over)return;B.t+=dt;for(const k in B.cd)B.cd[k]=Math.max(0,B.cd[k]-dt);
  const lead=B.foes.find(active);
  B.foeT-=dt;if(B.foeT<=0){B.foeT=5+Math.random()*4;const g=(lead||B.foe).arms.filter(a=>a&&a.id!=='flak'),o=g.length?g.reduce((a,x)=>a+ARMS[x.id].opt,0)/g.length:50;B.foeGo=Math.abs(o-B.range)<8?0:Math.sign(o-B.range);B.foeTarget=['hull','hull','guns','engine','bridge'][Math.random()*5|0]}
  B.range=clamp(B.range+(B.go*(B.me.parts.engine.out>0?0:B.me.spd)+(lead&&lead.parts.engine.out<=0?B.foeGo*lead.spd:0))*dt,5,100);
- for(const m of[B.me,...B.foes.filter(active)]){const w=m===B.me?'me':'foe',f=w==='me'?B.sel:B.foes.indexOf(m);m.evade=Math.max(0,m.evade-dt);if(m.burn>0){m.burn-=dt;m.hp-=m.max*.011*dt}if(m.heal>0){const h=Math.min(dt,m.heal);m.heal-=h;m.hp=Math.min(m.max,m.hp+m.max*m.fix*h/4)}
+ for(const m of[...B.us.filter(u=>u.hp>0),...B.foes.filter(active)]){const mine=B.us.indexOf(m),w=mine>=0?'me':'foe',g=mine>=0?mine:aim(B,m,dt),f=mine<0?B.foes.indexOf(m):mine&&B.mode==='spread'?ownTarget(B,mine):B.sel;m.evade=Math.max(0,m.evade-dt);if(m.burn>0){m.burn-=dt;m.hp-=m.max*.011*dt}if(m.heal>0){const h=Math.min(dt,m.heal);m.heal-=h;m.hp=Math.min(m.max,m.hp+m.max*m.fix*h/4)}
   for(const p of Object.values(m.parts))p.out=Math.max(0,p.out-dt);const k=m.parts.guns.out>0?.4:1;
-  m.cds.forEach((c,i)=>{if(m.arms[i]&&c>0)m.cds[i]=Math.max(0,c-dt*k);if(m.cds[i]<=0&&(w==='foe'||B.auto))fireGun(B,w,i,false,f)})}
+  m.cds.forEach((c,i)=>{if(m.arms[i]&&c>0)m.cds[i]=Math.max(0,c-dt*k);if(m.cds[i]<=0&&(w==='foe'||g||B.auto))fireGun(B,w,i,false,f,g)})}
  for(const s of B.shots){s.u+=dt/s.dur;if(s.u>=1)land(B,s)}B.shots=B.shots.filter(s=>s.u<1);
  B.foes.forEach((u,i)=>{if(u.hp<=0&&!u.gone){u.gone=true;B.sunk++;B.ev.push({k:'sunk',who:'foe',f:i})}});
- if(B.me.hp<=0){B.over='lost';return}const hid=B.foes.find(u=>u.wait);
+ B.us.forEach((u,g)=>{if(B.us.length>1&&u.hp<=0&&!u.gone){u.gone=true;B.ev.push({k:'sunk',who:'me',f:0,g})}});
+ if(B.us.every(u=>u.hp<=0)){B.over='lost';return}const hid=B.foes.find(u=>u.wait);
  if(B.foes.every(u=>u.hp<=0)){B.over='won';return}
  if(hid&&!B.foes.some(active)){if(!B.arrive){B.arrive=3.5;B.sel=B.foes.indexOf(hid);B.ev.push({k:'arrive'})}else{B.arrive-=dt;if(B.arrive<=0){B.arrive=0;hid.wait=false;B.foeT=0}}}
  else if(!active(B.foe))B.sel=B.foes.findIndex(active)}
@@ -146,6 +151,6 @@ function step(B,dt){if(B.over)return;B.t+=dt;for(const k in B.cd)B.cd[k]=Math.ma
 function settle(S,B,how){const c=B.con,won=how==='won',o={how,sunk:0,bounty:0,bonus:0,clean:0,wages:0,xp:0,ups:[],newStage:0,unpaid:false};S.battles++;S.coins|=0;
  o.bounty=won?c.pay:how==='lost'?Math.round(c.pay*.2):0;o.bonus=Math.round(o.bounty*crewB(S,'purser')/100);if(won&&B.me.hp/B.me.max>.7)o.clean=Math.round(c.pay*.15);
  if(how==='lost'&&c.fleet)o.sunk=Math.round(c.pay*.12*B.sunk);const due=S.crew.reduce((a,x)=>a+wage(x),0),have=S.coins+o.sunk+o.bounty+o.bonus+o.clean;o.wages=Math.min(due,have);o.unpaid=due>have;S.coins=have-o.wages;
- S.hp=Math.round(Math.max(how==='lost'?.35*B.me.max:1,B.me.hp));
+ S.hp=Math.round(Math.max(how==='lost'||B.me.hp<=0?.35*B.me.max:1,B.me.hp));
  o.xp=how==='fled'||o.unpaid?0:Math.round((22+9*c.stage)*(won?1:.5));for(const x of S.crew){if(x.l>=CMAX)continue;x.xp+=o.xp;while(x.l<CMAX&&x.xp>=xpNeed(x.l)){x.xp-=xpNeed(x.l);x.l++;o.ups.push([x.name,x.l])}}
- if(won){S.wins++;if(!c.story&&c.stage>=S.stage){S.stage=c.stage+1;o.newStage=S.stage}}S.hp=Math.min(S.hp,maxHp(S));if(c.story)storySettle(S,c,won,o);S.pool=recruits(S);return o}
+ if(won){S.wins++;if(c.navy)S.navy.rank=o.newRank=Math.max(S.navy.rank,c.navy+1);else if(!c.story&&c.stage>=S.stage){S.stage=c.stage+1;o.newStage=S.stage}}S.hp=Math.min(S.hp,maxHp(S));if(c.story)storySettle(S,c,won,o);S.pool=recruits(S);return o}

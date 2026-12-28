@@ -1,6 +1,11 @@
 // What's new, in plain words for players. The newest release comes first, and its version is the game's version.
 // Same shape as GerdQuest Calendar's src/changelog.ts: version, ISO date, a short headline, and what changed.
 const CHANGELOG=[
+ {version:'0.12.0',date:'2026-12-28',title:'Command a fleet',changes:[
+  'Your older ships are back. Every ship you have outgrown now sails beside you in Fleet Battles, up to three at a time.',
+  'Name them, paint them and choose their guns in Shipyard, under Your fleet.',
+  'Give the fleet orders in battle: focus fire, spread out, or shield me.',
+  'Climb the ranks from Lieutenant to Admiral of the Fleet. Refits have no top level, so there is always another rank to reach.']},
  {version:'0.11.0',date:'2026-12-28',title:'Ten more voyages',changes:[
   'Ten new campaigns with 48 battles, for 13 in all. Each one opens when you finish the one before it.',
   'New friends and old enemies, plus rain and northern lights.',
