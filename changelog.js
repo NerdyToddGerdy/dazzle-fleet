@@ -1,6 +1,9 @@
 // What's new, in plain words for players. The newest release comes first, and its version is the game's version.
 // Same shape as GerdQuest Calendar's src/changelog.ts: version, ISO date, a short headline, and what changed.
 const CHANGELOG=[
+ {version:'0.7.0',date:'2026-12-28',title:'A bigger paint locker',changes:[
+  'Save up to 12 designs under Paint → Saved, up from three. Designs you already saved are still there.',
+  'Delete a design you no longer want to free its slot.']},
  {version:'0.6.1',date:'2026-12-28',title:'Steady as she goes',changes:[
   'Fixed: a fleet’s flagship shook as it sailed in. Ships now rock gently however fast they move.']},
  {version:'0.6.0',date:'2026-12-28',title:'Day or night',changes:[

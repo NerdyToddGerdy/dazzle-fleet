@@ -41,8 +41,9 @@ let uidN=0;const uid=()=>Date.now().toString(36)+(uidN++).toString(36);
 // Every look setting. Older saves are filled in from here, so these defaults keep their look. '' means "match".
 const PAINT0={ps:'1',on:'all',trim2:'#f3f1e7',tower:'',guns:'',boot:'#b23a22',band:'',smoke:'#465054',tracer:'#ffd257',numc:'#ffffff',sn:'off',deco:'nodeco',bow:'none',
  flag:'#cf3a1f',f2:'#17363c',f3:'#f3f1e7',fl:'solid',fs:'rect',fz:'1',emb:'star',ec:'#ffffff',ez:'1',ep:'mid',px:''};
+const DESIGNS=12; // saved looks; older saves with fewer are padded when they load
 function freshState(){const S={v:1,run:0,savedAt:0,battles:0,wins:0,coins:900,stage:1,hull:0,hp:300,sys:{plate:0,engine:0,fcs:0,loader:0,pumps:0},arms:[{u:'a0',id:'deck',l:1}],mounts:['a0',null],
- crew:[{u:'c0',name:'Lucky Marlowe',role:'gunner',l:1,xp:0,t:0,s:7}],pool:[],paint:{name:'Resolute',num:'07',hull:'#8fa3a5',trim:'#17363c',pat:'dazzle',...PAINT0},own:['plain','stripe','dazzle','none'],mute:false,designs:[null,null,null]};
+ crew:[{u:'c0',name:'Lucky Marlowe',role:'gunner',l:1,xp:0,t:0,s:7}],pool:[],paint:{name:'Resolute',num:'07',hull:'#8fa3a5',trim:'#17363c',pat:'dazzle',...PAINT0},own:['plain','stripe','dazzle','none'],mute:false,designs:Array(DESIGNS).fill(null)};
  S.pool=recruits(S);return S}
 const crewB=(S,role)=>S.crew.filter(c=>c.role===role).reduce((a,c)=>a+crewVal(c),0);
 const crewVal=c=>Math.round(ROLES[c.role].per*c.l*TALENT[c.t][1]*10)/10;
