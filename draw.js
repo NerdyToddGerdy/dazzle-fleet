@@ -107,13 +107,13 @@ function drawFx(c,dt){for(const f of FX.list){f.t+=dt;const q=clamp(f.t/f.d,0,1)
  if(f.k==='txt'){c.font=`700 ${f.z||18}px Saira,sans-serif`;c.textAlign='center';c.lineWidth=4;c.strokeStyle='#07282d';c.strokeText(f.s,f.x,f.y-q*24);c.fillStyle=f.f;c.fillText(f.s,f.x,f.y-q*24)}}
  c.globalAlpha=1;FX.list=FX.list.filter(f=>f.t<f.d)}
 function drawBattle(c,W,H,B,t,dt){const P=Object.values(SKIES)[[0,2,3,4,5,1][Math.floor((B.con.stage-1)/3)%6]],L=layout(W,H,B);takeEvents(B,L);c.save();FX.shake*=Math.exp(-dt*7);if(!still)c.translate(Math.sin(t*61)*FX.shake,Math.cos(t*53)*FX.shake);
- backdrop(c,W,H,P,t,L.hz,false);const one=(m,q,o,rec)=>{const sk=m.sink||0;rec.forEach((v,i)=>rec[i]=Math.max(0,(v||0)-dt*4));c.save();c.translate(q.x,q.y+(still?0:Math.sin(t*1.3+q.x)*2.5)+sk*150*q.s);c.rotate((still?0:Math.sin(t*.9+q.x)*.012)+q.f*-sk*.42);c.scale(q.s*q.f,q.s);
+ backdrop(c,W,H,P,t,L.hz,false);const one=(m,q,o,rec,ph)=>{const sk=m.sink||0;rec.forEach((v,i)=>rec[i]=Math.max(0,(v||0)-dt*4));c.save();c.translate(q.x,q.y+(still?0:Math.sin(t*1.3+ph)*2.5)+sk*150*q.s);c.rotate((still?0:Math.sin(t*.9+ph)*.012)+q.f*-sk*.42);c.scale(q.s*q.f,q.s);
   drawShip(c,o,{t,fight:1,hp:m.hp/m.max,burn:m.burn>0,rec,dead:sk>0});c.restore()};
- let fy=0;L.foes.map((q,i)=>[q,B.foes[i],i]).sort((a,b)=>a[0].y-b[0].y).forEach(([q,m,i])=>{if((m.wait&&!B.arrive)||m.sink>=1)return;fy=q.y;one(m,q,m.ship,FX.rec.foes[i]||=[]);sea(c,W,H,q.y+3,2.5,t+i*3,.7,mix(P[4],P[5],.25+.5*(q.y/H-.55)));
+ let fy=0;L.foes.map((q,i)=>[q,B.foes[i],i]).sort((a,b)=>a[0].y-b[0].y).forEach(([q,m,i])=>{if((m.wait&&!B.arrive)||m.sink>=1)return;fy=q.y;one(m,q,m.ship,FX.rec.foes[i]||=[],2+i*1.7);sea(c,W,H,q.y+3,2.5,t+i*3,.7,mix(P[4],P[5],.25+.5*(q.y/H-.55)));
   if(B.foes.length>1&&i===B.sel&&active(m)){const w=q.H.L*q.s*.56,h=(q.H.L*.33+60)*q.s;c.strokeStyle='#ffe08a';c.lineWidth=3;c.beginPath();for(const a of[-1,1])for(const[y,d]of[[-h,1],[10,-1]]){c.moveTo(q.x+a*w,q.y+y+d*12);c.lineTo(q.x+a*w,q.y+y);c.lineTo(q.x+a*(w-12),q.y+y)}c.stroke()}
   if(B.foes.length>1&&active(m)&&i!==B.sel){const w=q.H.L*q.s*.3;c.fillStyle='#07282dcc';c.fillRect(q.x-w,q.y+9,w*2,5);c.fillStyle='#ff7a5c';c.fillRect(q.x-w,q.y+9,w*2*m.hp/m.max,5)}});
  fy=fy||H*.66;sea(c,W,H,fy+(L.me.y-fy)*.5,3.5,t+9,1,mix(P[4],P[5],.6));
- one(B.me,L.me,{hull:B.S.hull,paint:B.S.paint,mounts:B.me.arms},FX.rec.me);sea(c,W,H+20,L.me.y+3,4,t+4,1.3,mix(P[4],P[5],.85));sea(c,W,H+20,L.me.y+(H-L.me.y)*.55,5,t+14,1.8,P[5]);
+ one(B.me,L.me,{hull:B.S.hull,paint:B.S.paint,mounts:B.me.arms},FX.rec.me,0);sea(c,W,H+20,L.me.y+3,4,t+4,1.3,mix(P[4],P[5],.85));sea(c,W,H+20,L.me.y+(H-L.me.y)*.55,5,t+14,1.8,P[5]);
  for(const s of B.shots){if(s.u<0)continue;const[x,y]=shotXY(L,s,s.u),[x0,y0]=shotXY(L,s,Math.max(0,s.u-.06));c.lineCap='round';
   if(s.w.kind==='rail'){const[ax,ay]=shotXY(L,s,0),[zx,zy]=shotXY(L,s,1);c.strokeStyle='#5fd8c9';c.lineWidth=8;c.globalAlpha=1-s.u;c.beginPath();c.moveTo(ax,ay);c.lineTo(zx,zy);c.stroke();c.strokeStyle='#fff';c.lineWidth=3;c.stroke();c.globalAlpha=1}
   else if(s.w.kind==='torp'){c.strokeStyle='#eafffbaa';c.lineWidth=4;const[bx,by]=shotXY(L,s,Math.max(0,s.u-.2));c.beginPath();c.moveTo(bx,by);c.lineTo(x,y);c.stroke();c.fillStyle='#cf3a1f';c.beginPath();c.arc(x,y,4,0,7);c.fill()}
