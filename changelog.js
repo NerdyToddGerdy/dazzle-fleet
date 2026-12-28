@@ -1,6 +1,11 @@
 // What's new, in plain words for players. The newest release comes first, and its version is the game's version.
 // Same shape as GerdQuest Calendar's src/changelog.ts: version, ISO date, a short headline, and what changed.
 const CHANGELOG=[
+ {version:'0.10.0',date:'2026-12-28',title:'One long voyage',changes:[
+  'Campaigns are now sailed in one go, with no harbour and no repair yard between battles.',
+  'Lose, retreat or give up, and the story starts again from chapter 1.',
+  'Damage follows you from battle to battle. Your crew still patches almost half the hull at sea after each win.',
+  'Closing the game is safe. A voyage picks up at the chapter you were on.']},
  {version:'0.9.0',date:'2026-12-28',title:'Tales of the coast',changes:[
   'New Campaign tab: three stories told over 15 battles, separate from the quick battles in Missions.',
   'A short scene sets up every battle, with its own sky and weather and a word from your crew.',

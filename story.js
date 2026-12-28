@@ -32,12 +32,17 @@ const camp=id=>CAMPAIGNS.find(c=>c.id===id),campOpen=(S,i)=>i===0||!!S.story.don
 const campBase=(S,c)=>S.story.run[c.id]?.base??Math.max(c.min,S.stage-1);
 const campPrize=(S,c)=>Math.round(payFor(campBase(S,c),c.ch.length*.6)*(S.story.done[c.id]?.5:1)/10)*10;
 const STORYOPEN={hp:.5,dps:.42};
-function campBegin(S,id){return S.story.run[id]??={ch:0,base:campBase(S,camp(id))}}
+// A campaign is sailed in one go: a run lasts until it is won, lost or given up, with no harbour in between.
+// PATCH is the share of the hull the crew mends at sea after each win, the only repair there is on the way.
+const PATCH=.45;
+function campBegin(S,id){S.story.run={[id]:{ch:0,base:Math.max(camp(id).min,S.stage-1),sweep:1}}}
+const campNow=S=>Object.keys(S.story.run).find(id=>camp(id)&&S.story.run[id].ch<camp(id).ch.length);
 function storyCon(S,id,ch){const c=camp(id),q=c.ch[ch],st=campBase(S,c)+q.plus,sd=CAMPAIGNS.indexOf(c)*7919+ch*613+17,n=q.n||0,lv=st<3?.8:1,last=ch===c.ch.length-1,o=q.open?STORYOPEN:null;
  const scale=(f,h,d)=>({...f,max:Math.round(f.max*h),mul:f.mul*d}),flag={...scale(makeFoe(st,sd,lv,!!n||last),n?(o?o.hp*1.2:FLEET.flagHp):1,n?(o?o.dps*1.1:FLEET.flagDps):1),name:q.foe};
  const esc=Array.from({length:n},(_,i)=>({...scale(makeFoe(st,sd+(i+1)*53,lv,false,-1),(o?o.hp:FLEET.hp)/n,(o?o.dps:FLEET.dps)/n),name:q.ships[i],paint:{...flag.paint,bow:'none',pat:i%2?'plain':'stripe'}}));
  return{kind:q.name,story:id,ch,last,open:!!q.open,sky:q.sky,fx:q.fx,stage:st,pay:payFor(st,n?1.4:1.1),foe:flag,fleet:n?[...esc,flag]:undefined}}
-// After a story battle. A win moves the story on; between chapters the crew patch a third of the hull for free.
-function storySettle(S,con,won,o){if(!won)return;const c=camp(con.story),r=S.story.run[con.story];if(!r||r.ch!==con.ch)return;
- if(!con.last){r.ch++;const h=S.hp;S.hp=Math.min(maxHp(S),Math.round(S.hp+maxHp(S)*.3));o.patched=S.hp-h;return}
- o.prize=campPrize(S,c);S.coins+=o.prize;o.first=!S.story.done[c.id];S.story.done[c.id]=(S.story.done[c.id]||0)+1;delete S.story.run[c.id];if(!S.own.includes(c.prize))S.own.push(c.prize)}
+// After a story battle. A win moves the story on; anything else ends the campaign.
+function storySettle(S,con,won,o){const c=camp(con.story),r=S.story.run[con.story];if(!r||r.ch!==con.ch)return;
+ if(!won){S.story.run={};return}
+ if(!con.last){r.ch++;const h=S.hp;S.hp=Math.min(maxHp(S),Math.round(S.hp+maxHp(S)*PATCH));o.patched=S.hp-h;return}
+ o.prize=campPrize(S,c);S.coins+=o.prize;o.first=!S.story.done[c.id];S.story.done[c.id]=(S.story.done[c.id]||0)+1;S.story.run={};if(!S.own.includes(c.prize))S.own.push(c.prize)}

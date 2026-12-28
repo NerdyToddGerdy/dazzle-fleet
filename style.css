@@ -92,3 +92,4 @@ body.fight #cv{touch-action:manipulation}
 #story.in #scv{animation:fadein 1s both}#story.in .tale>*{animation:rise .5s .35s both}#story.in .tale>:nth-child(n+4){animation-delay:.8s}@keyframes fadein{from{opacity:0}}@keyframes rise{from{opacity:0;translate:0 10px}}
 @media(max-width:560px){#tabs{padding-inline:2px}#tabs button{padding:8px 4px;font-size:14px}.tale{font-size:16px;padding:16px 16px 20px}}@media(prefers-reduced-motion:reduce){#story *{animation:none!important}}
 @media(max-width:380px){#tabs button{padding:8px 3px;font-size:13px}}
+.tale .bar{max-width:330px}
