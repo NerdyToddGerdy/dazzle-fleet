@@ -11,6 +11,9 @@ Build a warship, arm it, paint it, hire a crew and take it into battle. Spend wh
 - Fleet actions: sink the escorts and the flagship appears
 - Thirteen story campaigns with scenes between battles
 - Fleet Battles where your older ships sail beside you
+- Submarine battles from both sides: hunt them with sonar, or be the one hiding
+- Carrier strikes with squadrons you name, paint and upgrade
+- Sail any ship you have ever built
 - Six crew roles that level up, with higher wages to match
 - Camouflage, bow art, rigging and a flag designer you can draw in
 
@@ -26,4 +29,8 @@ There is no build step. Open `index.html` in a browser. Progress is saved in tha
 | `flag.js` | Flag layouts, shapes and emblems |
 | `draw.js` | Ships, weapons, sea and sky, drawn on canvas |
 | `changelog.js` | Release notes shown in Settings. Add each release at the top; its version is the game's version |
+| `deep.js` | Submarine and carrier upgrades, squadrons, and their art |
+| `subs.js` | The two submarine battles |
+| `planes.js` | The carrier battle |
+| `deepui.js` | Screens and controls for those battles, and choosing a ship |
 | `ui.js` | Screens, controls, saving and the main loop |

@@ -97,3 +97,12 @@ body.fight #cv{touch-action:manipulation}
 
 .picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}.picks label{font-size:14px}select{font:600 15px Saira,sans-serif;width:100%;min-height:44px;padding:6px 8px;background:var(--bg);color:var(--ink);border:2px solid var(--line);border-radius:6px}
 .grand{grid-column:1/-1}.grand canvas{height:150px}.mine div p{margin:0;display:grid;gap:2px;background:var(--card);border-radius:6px;padding:8px 14px}.mine .bar i{background:var(--ok)}.mine .gone{opacity:.55}.mine .seg{margin-top:8px}
+
+body.deep #scene{height:clamp(360px,60vh,640px)}body.deep #cv{touch-action:none;cursor:crosshair}
+#deck .xdeck{grid-column:1/-1;display:grid;gap:10px}.pads{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;user-select:none;-webkit-user-select:none}.pads.three{grid-template-columns:repeat(3,1fr)}.pads button{position:relative;overflow:hidden;isolation:isolate;min-height:60px;padding:8px 4px}.pads [data-hold]{touch-action:none;-webkit-touch-callout:none}.pads [data-hold]:active{background:var(--red)}.pads small{display:block;font-weight:400;font-size:13px}.pads i{position:absolute;inset:0;z-index:-1;background:#ffffff30;transform-origin:left;transform:scaleX(0)}
+.noise{display:flex;gap:12px;align-items:center}.noise .bar{flex:1;margin:0;height:14px;border-radius:7px;background:var(--line)}.noise .bar i{background:var(--ok);transition:width .15s}
+.rules{margin:0;padding-left:20px;display:grid;gap:8px}
+.show{height:clamp(150px,24vh,220px);border-radius:8px}.trio{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}.trio canvas{height:130px}
+.pickship,.planes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.pickship button,.planes button{background:var(--card);color:var(--ink);display:grid;gap:4px;align-content:start;justify-items:start;text-align:left;padding:8px}.pickship canvas,.planes canvas{height:62px;border-radius:4px}.planes canvas{height:74px}.pickship small,.planes small{font-weight:400;font-size:13px}.pickship [aria-pressed=true],.planes [aria-pressed=true]{background:var(--sea);color:#fff}
+#panel>.seg.sub button{font-size:15px;padding:6px 2px}.wings button{font-size:15px}
+@media(max-width:380px){#panel>.seg.sub button{font-size:14px;padding:6px 0}}

@@ -96,7 +96,9 @@ const armed=S=>S.mounts.some(u=>u&&arm(S,u).id!=='flak');
 const payFor=(s,m)=>Math.round(190*1.18**(s-1)*m/5)*5;
 
 function contracts(S){return[['Convoy escort','A weaker raider. Safe money.',-2,.8],['Raider duel','An even fight. Winning opens stronger waters.',0,1.15],['Flagship hunt','Tougher than you. Big purse.',2,1.6]].map(([kind,about,d,m],i)=>{
- const stage=Math.max(1,S.stage+d),lv=d<0&&S.stage<3?.7:1;return{kind,about,i,stage,pay:payFor(stage,m),foe:makeFoe(stage,S.battles*31+i*977+5,lv,i===2)}}).concat(fleetCon(S),S.navy&&S.hull?navyCon(S):[])}
+ const stage=Math.max(1,S.stage+d),lv=d<0&&S.stage<3?.7:1;return{kind,about,i,stage,pay:payFor(stage,m),foe:makeFoe(stage,S.battles*31+i*977+5,lv,i===2)}}).concat(fleetCon(S)).map(c=>({...c,foe:deepWater(c.foe,c.stage),...(c.fleet?{fleet:c.fleet.map(f=>deepWater(f,c.stage))}:{})})).concat(S.navy&&S.hull?navyCon(S):[])}
+// Past waters 45 raiders toughen faster, because refitted older ships have no top level
+const DEEPW=1.08,deepWater=(f,st)=>{const k=DEEPW**Math.max(0,st-45);return k===1?f:{...f,max:Math.round(f.max*k),mul:f.mul*k}};
 // A fleet: escorts together, then the flagship. Shares keep the whole action about as hard as one Raider duel.
 const FLEET={hp:.6,dps:.72,flagHp:.7,flagDps:.85};
 function fleetCon(S){const st=S.stage,n=st<6?2:3,lv=st<3?.8:1,sd=S.battles*31+4001,scale=(f,h,d)=>({...f,max:Math.round(f.max*h),mul:f.mul*d}),flag=scale(makeFoe(st,sd,lv,true),FLEET.flagHp,FLEET.flagDps);
@@ -111,9 +113,12 @@ function makeFoe(st,seed,lv,boss,dh=0){const r=rng(seed),hull=clamp(Math.floor((
  paint:{hull:pal[0],trim:pal[1],pat:['dazzle','stripe','splinter','plain','waves'][r()*5|0],flag:'#16181a',emb:'skull',bow:boss?'shark':'none',num:''}}}
 
 function side(o){return{...o,burn:0,evade:0,heal:0,parts:{guns:{hp:100,out:0},engine:{hp:100,out:0},bridge:{hp:100,out:0}},cds:o.arms.map((a,i)=>a?ARMS[a.id].cd*o.rl*(.35+.12*i):0)}}
-function startBattle(S,con){const all=con.fleet||[con.foe];const B={con,mode:'focus',sel:0,sunk:0,arrive:0,get foe(){return this.foes[this.sel]},t:0,range:62,go:0,target:'hull',auto:true,over:null,ev:[],shots:[],foeT:3,foeGo:0,foeTarget:'hull',cd:{evade:0,repair:0,salvo:0},
- me:side({hp:S.hp,max:maxHp(S),armor:HULLS[S.hull].armor+sysLv(S,'plate')*6,eva:HULLS[S.hull].eva+sysLv(S,'engine')*2+crewB(S,'engineer'),acc:sysLv(S,'fcs')*3+crewB(S,'spotter'),mul:1+crewB(S,'gunner')/100,rl:1-sysLv(S,'loader')*.05,arms:S.mounts.map(u=>u?{...arm(S,u)}:null),spd:7+sysLv(S,'engine')*.7,fix:.12+sysLv(S,'pumps')*.02,ord:1+crewB(S,'captain')/100}),
- foes:all.map((f,i)=>({...side({hp:f.max,max:f.max,armor:f.armor,eva:f.eva,acc:f.acc,mul:f.mul,rl:1,arms:f.mounts,spd:5,fix:0,ord:1}),ship:f,sink:0,wait:!!con.fleet&&!con.open&&i===all.length-1}))};B.us=[B.me,...(con.navy?lineUp(S).map(h=>mateUnit(S,h)):[])];return B}
+const flagUnit=S=>({...side({hp:S.hp,max:maxHp(S),armor:HULLS[S.hull].armor+sysLv(S,'plate')*6,eva:HULLS[S.hull].eva+sysLv(S,'engine')*2+crewB(S,'engineer'),acc:sysLv(S,'fcs')*3+crewB(S,'spotter'),mul:1+crewB(S,'gunner')/100,rl:1-sysLv(S,'loader')*.05,arms:S.mounts.map(u=>u?{...arm(S,u)}:null),spd:7+sysLv(S,'engine')*.7,fix:.12+sysLv(S,'pumps')*.02,ord:1+crewB(S,'captain')/100}),flag:true});
+// S.capt is the older ship chosen in Missions. Stories are always sailed in the flagship.
+function startBattle(S,con){const all=con.fleet||[con.foe],old=!con.story&&captAt(S)<S.hull;const B={con,mode:'focus',sel:0,sunk:0,arrive:0,get foe(){return this.foes[this.sel]},t:0,range:62,go:0,target:'hull',auto:true,over:null,ev:[],shots:[],foeT:3,foeGo:0,foeTarget:'hull',cd:{evade:0,repair:0,salvo:0},
+ me:old?captUnit(S,S.capt):flagUnit(S),
+ foes:all.map((f,i)=>({...side({hp:f.max,max:f.max,armor:f.armor,eva:f.eva,acc:f.acc,mul:f.mul,rl:1,arms:f.mounts,spd:5,fix:0,ord:1}),ship:f,sink:0,wait:!!con.fleet&&!con.open&&i===all.length-1}))};B.us=[B.me,...(con.navy?lineMates(S):[])];return B}
+const captAt=S=>S.capt!=null&&S.navy?.ships[S.capt]?Math.min(S.capt,S.hull):S.hull;
 const active=u=>!u.wait&&u.hp>0;
 function pick(B,i){if(B.foes[i]&&active(B.foes[i])){B.sel=i;return true}return false}
 const ORD={evade:['Evade','+35% dodge for 6 s',18],repair:['Repair party','Patch hull, put out fires',26],salvo:['Full salvo','Reload every gun now',30]};
@@ -151,6 +156,6 @@ function step(B,dt){if(B.over)return;B.t+=dt;for(const k in B.cd)B.cd[k]=Math.ma
 function settle(S,B,how){const c=B.con,won=how==='won',o={how,sunk:0,bounty:0,bonus:0,clean:0,wages:0,xp:0,ups:[],newStage:0,unpaid:false};S.battles++;S.coins|=0;
  o.bounty=won?c.pay:how==='lost'?Math.round(c.pay*.2):0;o.bonus=Math.round(o.bounty*crewB(S,'purser')/100);if(won&&B.me.hp/B.me.max>.7)o.clean=Math.round(c.pay*.15);
  if(how==='lost'&&c.fleet)o.sunk=Math.round(c.pay*.12*B.sunk);const due=S.crew.reduce((a,x)=>a+wage(x),0),have=S.coins+o.sunk+o.bounty+o.bonus+o.clean;o.wages=Math.min(due,have);o.unpaid=due>have;S.coins=have-o.wages;
- S.hp=Math.round(Math.max(how==='lost'||B.me.hp<=0?.35*B.me.max:1,B.me.hp));
+ const F=B.us.find(u=>u.flag);if(F)S.hp=Math.round(Math.max(how==='lost'||F.hp<=0?.35*F.max:1,F.hp));
  o.xp=how==='fled'||o.unpaid?0:Math.round((22+9*c.stage)*(won?1:.5));for(const x of S.crew){if(x.l>=CMAX)continue;x.xp+=o.xp;while(x.l<CMAX&&x.xp>=xpNeed(x.l)){x.xp-=xpNeed(x.l);x.l++;o.ups.push([x.name,x.l])}}
- if(won){S.wins++;if(c.navy)S.navy.rank=o.newRank=Math.max(S.navy.rank,c.navy+1);else if(!c.story&&c.stage>=S.stage){S.stage=c.stage+1;o.newStage=S.stage}}S.hp=Math.min(S.hp,maxHp(S));if(c.story)storySettle(S,c,won,o);S.pool=recruits(S);return o}
+ if(won){S.wins++;if(c.deep)S.deep.rank[c.deep]=o.newDeep=c.rank+1;else if(c.navy)S.navy.rank=o.newRank=Math.max(S.navy.rank,c.navy+1);else if(!c.story&&c.stage>=S.stage){S.stage=c.stage+1;o.newStage=S.stage}}S.hp=Math.min(S.hp,maxHp(S));if(c.story)storySettle(S,c,won,o);S.pool=recruits(S);return o}

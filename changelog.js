@@ -1,6 +1,12 @@
 // What's new, in plain words for players. The newest release comes first, and its version is the game's version.
 // Same shape as GerdQuest Calendar's src/changelog.ts: version, ISO date, a short headline, and what changed.
 const CHANGELOG=[
+ {version:'0.13.0',date:'2026-12-28',title:'Under the sea and in the air',changes:[
+  'Submarine hunt: ping with sonar, listen for engines and drop depth charges on submarines hiding in the dark.',
+  'Silent hunter: now you are the submarine. Torpedo supply ships, then dive and go quiet before the escorts find you.',
+  'Carrier strike: launch fighters, dive bombers and torpedo planes against an enemy carrier group.',
+  'Design your squadrons in Shipyard, under Carrier: six kinds of plane, any colours, markings, badges and names. Yes, one is a rubber duck.',
+  'Choose which ship to sail in Missions, even your old corvette. Pick escorts for your carrier too.']},
  {version:'0.12.0',date:'2026-12-28',title:'Command a fleet',changes:[
   'Your older ships are back. Every ship you have outgrown now sails beside you in Fleet Battles, up to three at a time.',
   'Name them, paint them and choose their guns in Shipyard, under Your fleet.',
