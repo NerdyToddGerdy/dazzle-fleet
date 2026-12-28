@@ -63,7 +63,7 @@ function render(){const a=document.activeElement,k=a?.dataset?.act?`[data-act="$
 function placeMarks(){if(!portAt)return;const done=[];[...$('marks').children].forEach((b,i)=>{const s=portAt.h.slots[i];if(!s)return;const x=portAt.x+s[0]*portAt.s;let y=portAt.y+(deckY(portAt.h,s[0])-s[1])*portAt.s-50;while(y>26&&done.some(d=>Math.hypot(d[0]-x,d[1]-y)<46))y-=3;y=Math.max(26,y);done.push([x,y]);b.style.left=x+'px';b.style.top=y+'px'})}
 const pay=n=>{if(S.coins<n)return false;S.coins-=n;boom('coin',1);return true};
 const A={
-tab(x){tab=x;asked=''},slot(x){slot=+x},sound(){S.mute=!S.mute},settings(){openSettings()},shut(){$('settings').close()},
+tab(x){tab=x;asked=''},slot(x){slot=+x},sound(){S.mute=!S.mute},settings(){openSettings()},look(k){look=k;try{localStorage.setItem(THEME,k)}catch{}applyLook();for(const b of $('settings').querySelectorAll('[data-act=look]'))b.setAttribute('aria-pressed',b.dataset.arg===k)},shut(){$('settings').close()},
 buyarm(id){if(ARMS[id].size>HULLS[S.hull].slots[slot][2]||!pay(ARMS[id].cost))return;const a={u:uid(),id,l:1};S.arms.push(a);S.mounts[slot]=a.u;say(ARMS[id].name+' mounted')},
 mount(u){if(arm(S,u)&&ARMS[arm(S,u).id].size<=HULLS[S.hull].slots[slot][2])S.mounts[slot]=u},unmount(){S.mounts[slot]=null},
 armup(u){const a=arm(S,u);if(a.l<WMAX&&pay(armUp(a)))a.l++},
@@ -86,7 +86,7 @@ reset(){if(asked!=='reset'){asked='reset';return}asked='';hist=[];S=freshState()
 fight(i){if(armed(S))launch(contracts(S)[+i])},
 target(x){B.target=x},ship(i){pick(B,+i)},go(x){B.go=+x},auto(){B.auto=!B.auto},fast(){fast=fast===1?2:1},shoot(i){fireGun(B,'me',+i,!B.auto)},order(k){order(B,k)},flee(){if(B&&!B.over){B.over='fled';B.end=1.4}},
 home(){$('modal').hidden=true;tab=S.hp/maxHp(S)<.95?'yard':'armoury';if(!S.coins&&tab==='yard')tab='sail'}};
-const NOSAVE='settings shut ship pt pen mirror tab slot target go auto fast shoot order flee fight home'.split(' ');
+const NOSAVE='look settings shut ship pt pen mirror tab slot target go auto fast shoot order flee fight home'.split(' ');
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const k=b.dataset.act;if(k!==asked&&k!=='fire'&&k!=='reset')asked='';A[k](b.dataset.arg||'');if(!NOSAVE.includes(k)&&!(k==='reset'&&asked))save();if($('settings').open)$('wipeall').textContent=asked==='reset'?'Erase everything?':'New game';if(B)syncDeck();else render();if(k==='home')$('tabs').querySelector('[aria-current=true]')?.focus({preventScroll:true})});
 document.addEventListener('input',e=>{const ck=e.target.dataset?.k;if(ck){if(!editing){remember();editing=true}S.paint[ck]=e.target.value;save();drawLooks()}if(e.target.id==='nm'){S.paint.name=e.target.value;$('shipname').textContent=S.paint.name||'Unnamed';save()}if(e.target.id==='hn'){S.paint.num=e.target.value.toUpperCase();save()}});
 document.addEventListener('change',e=>{if(e.target.dataset?.k){editing=false;render()}});
@@ -104,6 +104,12 @@ for(const k of['pointerup','pointercancel'])document.addEventListener(k,()=>{if(
 document.addEventListener('keydown',e=>{if(e.target.id!=='grid')return;const m={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(m)cur=[clamp(cur[0]+m[0],0,GW-1),clamp(cur[1]+m[1],0,GH-1)];else if(e.key===' '||e.key==='Enter'){remember();dot(...cur);save()}else return;e.preventDefault();gridFocus=true;drawGrid()});
 document.addEventListener('focusout',e=>{if(e.target.id==='grid'){gridFocus=false;drawGrid()}});
 document.addEventListener('keydown',e=>{if(!B||$('settings').open||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase();if(k>='1'&&k<='6')A.shoot(+k-1);else if(k==='r'){for(let i=1;i<=B.foes.length;i++)if(pick(B,(B.sel+i)%B.foes.length))break}else if(k==='q')A.order('evade');else if(k==='w')A.order('repair');else if(k==='e')A.order('salvo');else if(k==='arrowright'){A.go(-1);e.preventDefault()}else if(k==='arrowleft'){A.go(1);e.preventDefault()}else return;syncDeck()});
+// ---- light or dark. 'system' hands the look back to the device (or to the page this one is shown in)
+const THEME='dazzle-fleet-theme',LOOKS={system:'System',light:'Light',dark:'Dark'},root=document.documentElement;
+let look='system';try{const t=localStorage.getItem(THEME);if(LOOKS[t])look=t}catch{}
+let hostLook=root.dataset.host??root.dataset.theme??'';delete root.dataset.host;
+function applyLook(){const t=look==='system'?hostLook:look;if((root.dataset.theme||'')===t)return;if(t)root.dataset.theme=t;else delete root.dataset.theme}
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>render());
 // ---- settings and release notes (laid out like GerdQuest Calendar's What's new)
 const SEEN='dazzle-fleet-seen';
 const seenLatest=()=>{try{return localStorage.getItem(SEEN)===VERSION}catch{return true}};
@@ -112,6 +118,7 @@ const note=(r,latest)=>`<article class="release ${latest?'latest':''}"><header><
 function newsDot(){const n=!seenLatest();$('gear').querySelector('.news-dot').hidden=!n;$('gear').setAttribute('aria-label',n?'Settings (new updates)':'Settings')}
 function openSettings(){const[now,...old]=CHANGELOG,fresh=!seenLatest();asked='';
  $('settings').innerHTML=`<div class="bar-top"><h2 id="st">Settings</h2><button class="quiet" data-act="shut">Close</button></div>
+ <section><h3 id="ap">Appearance</h3><div class="seg" role="group" aria-labelledby="ap">${Object.entries(LOOKS).map(([k,n])=>`<button data-act="look" data-arg="${k}" aria-pressed="${look===k}">${n}</button>`).join('')}</div></section>
  <section><h3>Sound</h3><label class="toggle"><input type="checkbox" id="snd" data-act="sound" ${S.mute?'':'checked'}> Battle and coin sounds</label></section>
  <section aria-labelledby="wn"><h3 id="wn">What’s new${fresh?' <span class="tag news">New</span>':''}</h3><p class="playing"><span class="dim">You’re playing</span><strong>Dazzle Fleet v${VERSION}</strong></p>${note(now,true)}<details><summary>Earlier updates</summary>${old.map(r=>note(r)).join('')}</details></section>
  <section><h3>New game</h3><p class="dim">Start again with a new corvette and an empty record. Saved designs go too.</p><button class="quiet" id="wipeall" data-act="reset" ${B?'disabled':''}>New game</button></section>`;
@@ -146,6 +153,6 @@ let T=0,was=0;function frame(now){const dt=Math.min(.05,(now-was)/1000||0);was=n
   for(const u of[B.me,...B.foes])if(u.hp<=0)u.sink=Math.min(1,(u.sink||0)+dt*.45);
   drawBattle(cx,cw,ch,B,T,dt*fast);syncDeck();if(B.over&&B.end<=0)finish()}
  else{drawPort(cx,cw,ch,S,still?1:T);if(!still)bigFlag();if(placed!==S.hull){placed=S.hull;placeMarks()}}requestAnimationFrame(frame)}
-let placed=-1;const themeW=new MutationObserver(()=>render());themeW.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});document.fonts?.ready.then(()=>render());
+let placed=-1;const themeW=new MutationObserver(()=>{const t=root.dataset.theme||'',want=look==='system'?hostLook:look;if(t!==want){hostLook=t;applyLook()}render()});themeW.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});document.fonts?.ready.then(()=>render());
 function boot(d){let l=null;try{l=JSON.parse(localStorage.getItem(KEY))}catch{}adopt(l);if(d?.S&&newer(d.S,S)>0)adopt(d.S);if(d?.tab&&V[d.tab])tab=d.tab;resize();render();newsDot();requestAnimationFrame(frame);cloud()}
 {const h=window.claude?.hot;h?.snapshot?.(()=>({S,tab}));h?.ready?h.ready(boot):boot(h?.data??{})}

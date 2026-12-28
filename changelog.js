@@ -1,6 +1,9 @@
 // What's new, in plain words for players. The newest release comes first, and its version is the game's version.
 // Same shape as GerdQuest Calendar's src/changelog.ts: version, ISO date, a short headline, and what changed.
 const CHANGELOG=[
+ {version:'0.6.0',date:'2026-12-28',title:'Day or night',changes:[
+  'Choose light or dark in Settings, under Appearance, or let the game match your device.',
+  'The harbour follows along: sunshine in light, moonlight in dark.']},
  {version:'0.5.0',date:'2026-12-28',title:'A place for settings',changes:[
   'The new Settings menu at the top right holds the sound switch, these release notes and New game.',
   'Opening Settings during a battle pauses it.',
