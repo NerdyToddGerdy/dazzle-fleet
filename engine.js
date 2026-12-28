@@ -19,13 +19,44 @@ const ARMS={
  miss:{name:'Missile rack',size:2,dmg:52,n:3,cd:7,opt:88,acc:.93,cost:3200,kind:'miss',about:'Best at long range. Flak can stop it.'},
  heavy:{name:'Triple heavy gun',size:3,dmg:98,n:3,cd:7,opt:70,acc:.76,cost:7500,kind:'shell',about:'Three great shells per salvo.'},
  rail:{name:'Railgun',size:3,dmg:360,n:1,cd:8.5,opt:90,acc:.86,cost:15000,kind:'rail',pierce:1,about:'One bolt, straight through armour.'}};
+// Ship systems. Parts on the tree below raise these; txt(l) describes l steps.
 const SYS={
- plate:{name:'Armour plate',base:200,txt:l=>`+${l*6} armour, +${l*6}% hull`},
- engine:{name:'Engines',base:170,txt:l=>`+${l*2}% dodge, faster range changes`},
- fcs:{name:'Fire control',base:220,txt:l=>`+${l*3}% accuracy`},
- loader:{name:'Shell hoists',base:240,txt:l=>`${l*5}% faster reload`},
- pumps:{name:'Pumps and patches',base:160,txt:l=>`Repair party restores ${12+l*2}% hull`}};
-const MAXL=10,WMAX=20,ROLES={
+ plate:{name:'Armour',txt:l=>`+${l*6} armour, +${l*6}% hull`},
+ engine:{name:'Engines',txt:l=>`+${l*2}% dodge, more speed`},
+ fcs:{name:'Fire control',txt:l=>`+${l*3}% accuracy`},
+ loader:{name:'Loading',txt:l=>`${l*5}% faster reload`},
+ pumps:{name:'Repairs',txt:l=>`Repair party +${l*2}% hull`}};
+// The tech tree: one list of rows per hull, top to bottom. [id, name, system, steps, needs...]
+// Every part must be fitted before the next hull can be built. Ids are saved, so never reuse or rename one.
+// Each part above the last row needs a part below it, so the lines all run down to the next ship. Steps add up to 10 per system.
+const TREE=[
+ [[['c1','Riveted Belt','plate',1]],
+  [['c2','Triple-Expansion Engine','engine',1,'c1'],['c3','Brass Rangefinder','fcs',1,'c1']],
+  [['c4','Hand Shell Hoist','loader',1,'c2','c3']]],
+ [[['d1','Oil-Fired Boilers','engine',1],['d2','Splinter Shields','plate',1]],
+  [['d3','Geared Turbines','engine',1,'d1'],['d4','Bilge Pumps','pumps',1,'d1','d2'],['d5','Gun Director','fcs',1,'d2']],
+  [['d6','Quick-Load Racks','loader',1,'d3','d4','d5']]],
+ [[['r1','Cruising Turbines','engine',1],['r2','Armoured Deck','plate',1]],
+  [['r3','Fuel-Fire Foam','pumps',1,'r1'],['r4','Waterline Belt','plate',1,'r2'],['r5','Masthead Range-finder','fcs',1,'r2']],
+  [['r6','Patch Team Lockers','pumps',1,'r3','r4'],['r7','Central Fire Director','fcs',1,'r5'],['r8','Electric Hoists','loader',1,'r5']]],
+ [[['b1','Super-heated Boilers','engine',1]],
+  [['b2','Face-Hardened Belt','plate',2,'b1'],['b3','Stereo Range-finder','fcs',2,'b1']],
+  [['b4','Damage Control Centre','pumps',3,'b2'],['b5','Twin Rudders','engine',1,'b2','b3'],['b6','Powered Hoists','loader',2,'b3']],
+  [['b7','Armoured Citadel','plate',1,'b4'],['b8','Plotting Room','fcs',1,'b5'],['b9','Flash-Tight Magazine','loader',1,'b6']]],
+ [[['n1','High-Pressure Turbines','engine',2],['n2','Layered Deck Armour','plate',2]],
+  [['n3','Quad Screws','engine',2,'n1'],['n4','Counter-Flooding Valves','pumps',2,'n2'],['n5','Fire Control Radar','fcs',2,'n2']],
+  [['n6','Emergency Generators','pumps',1,'n3','n4'],['n7','Torpedo Bulges','plate',1,'n4'],['n8','Auto-loading Turrets','loader',2,'n5']],
+  [['n9','Master Repair Gang','pumps',1,'n6','n7'],['n10','Ballistic Computer','fcs',1,'n7','n8'],['n11','Ready Shell Rooms','loader',2,'n8']]]];
+const TIER=['I','II','III','IV','V'],PARTCOST=[140,340,760,1700,6000];
+const PARTS=TREE.flatMap((rows,h)=>rows.flatMap((r,row)=>r.map(([id,name,sys,n,...needs])=>({id,name,sys,n,needs,h,row,cost:Math.round(PARTCOST[h]*n**.85*(1+row*.2)/10)*10}))));
+const partsOf=h=>PARTS.filter(p=>p.h===h),part=id=>PARTS.find(p=>p.id===id),has=(S,id)=>S.mods.includes(id);
+const fitted=(S,h)=>partsOf(h).filter(p=>has(S,p.id)).length,shipDone=(S,h)=>fitted(S,h)===partsOf(h).length;
+const canFit=(S,p)=>p.h===S.hull&&!has(S,p.id)&&p.needs.every(n=>has(S,n));
+// Parts stay with you from ship to ship. S.sys is a floor: levels bought before the tree existed.
+const sysLv=(S,k)=>Math.max(S.sys[k]||0,PARTS.reduce((a,p)=>p.sys===k&&has(S,p.id)?a+p.n:a,0));
+// Saves from before the tree: earlier ships count as finished, and each level already bought fits the part that gives it
+function oldMods(d){const sum={};return PARTS.filter(p=>{sum[p.sys]=(sum[p.sys]||0)+p.n;return p.h<d.hull||(d.sys?.[p.sys]||0)>=sum[p.sys]}).map(p=>p.id)}
+const WMAX=20,ROLES={
  captain:{name:'Captain',per:4,txt:v=>`Orders recharge ${v}% faster`},
  gunner:{name:'Gunner',per:3,txt:v=>`+${v}% weapon damage`},
  spotter:{name:'Spotter',per:1.2,txt:v=>`+${v}% accuracy`},
@@ -42,7 +73,7 @@ let uidN=0;const uid=()=>Date.now().toString(36)+(uidN++).toString(36);
 const PAINT0={ps:'1',on:'all',trim2:'#f3f1e7',tower:'',guns:'',boot:'#b23a22',band:'',smoke:'#465054',tracer:'#ffd257',numc:'#ffffff',sn:'off',deco:'nodeco',bow:'none',
  flag:'#cf3a1f',f2:'#17363c',f3:'#f3f1e7',fl:'solid',fs:'rect',fz:'1',emb:'star',ec:'#ffffff',ez:'1',ep:'mid',px:''};
 const DESIGNS=12; // saved looks; older saves with fewer are padded when they load
-function freshState(){const S={v:1,run:0,savedAt:0,battles:0,wins:0,coins:900,stage:1,hull:0,hp:300,sys:{plate:0,engine:0,fcs:0,loader:0,pumps:0},arms:[{u:'a0',id:'deck',l:1}],mounts:['a0',null],
+function freshState(){const S={v:1,run:0,savedAt:0,battles:0,wins:0,coins:900,stage:1,hull:0,hp:300,sys:{plate:0,engine:0,fcs:0,loader:0,pumps:0},mods:[],arms:[{u:'a0',id:'deck',l:1}],mounts:['a0',null],
  crew:[{u:'c0',name:'Lucky Marlowe',role:'gunner',l:1,xp:0,t:0,s:7}],pool:[],paint:{name:'Resolute',num:'07',hull:'#8fa3a5',trim:'#17363c',pat:'dazzle',...PAINT0},own:['plain','stripe','dazzle','none'],mute:false,designs:Array(DESIGNS).fill(null)};
  S.pool=recruits(S);return S}
 const crewB=(S,role)=>S.crew.filter(c=>c.role===role).reduce((a,c)=>a+crewVal(c),0);
@@ -54,10 +85,9 @@ const trainCost=c=>Math.round((hireCost({...c,l:c.l+1})-hireCost(c))*.8/5)*5;
 function recruits(S){const R=Math.random,r=Object.keys(ROLES);return[0,1,2,3].map(i=>({u:'r'+uid(),name:NICK[R()*NICK.length|0]+' '+NAMES[R()*NAMES.length|0],role:r[R()*r.length|0],
  l:clamp(1+Math.floor(R()*(1+S.stage*.45)),1,15),xp:0,t:R()<.12?2:R()<.4?1:0,s:R()*1e6|0}))}
 const scoutCost=S=>Math.round(30*1.1**S.stage/5)*5;
-const maxHp=S=>Math.round(HULLS[S.hull].hp*(1+S.sys.plate*.06+crewB(S,'bosun')/100));
+const maxHp=S=>Math.round(HULLS[S.hull].hp*(1+sysLv(S,'plate')*.06+crewB(S,'bosun')/100));
 const repairRate=S=>.25*(S.hull*.6+1);
 const repairCost=S=>Math.ceil(Math.max(0,maxHp(S)-S.hp)*repairRate(S));
-const sysCost=(k,l)=>Math.round(SYS[k].base*1.6**l/10)*10;
 const armDmg=(id,l)=>ARMS[id].dmg*(1+.22*(l-1));
 const armUp=a=>Math.round(ARMS[a.id].cost*.4*1.35**(a.l-1)/10)*10;
 const armSell=a=>{let v=ARMS[a.id].cost;for(let l=1;l<a.l;l++)v+=armUp({id:a.id,l});return Math.round(v*.5)};
@@ -82,7 +112,7 @@ function makeFoe(st,seed,lv,boss,dh=0){const r=rng(seed),hull=clamp(Math.floor((
 
 function side(o){return{...o,burn:0,evade:0,heal:0,parts:{guns:{hp:100,out:0},engine:{hp:100,out:0},bridge:{hp:100,out:0}},cds:o.arms.map((a,i)=>a?ARMS[a.id].cd*o.rl*(.35+.12*i):0)}}
 function startBattle(S,con){const all=con.fleet||[con.foe];return{con,sel:0,sunk:0,arrive:0,get foe(){return this.foes[this.sel]},t:0,range:62,go:0,target:'hull',auto:true,over:null,ev:[],shots:[],foeT:3,foeGo:0,foeTarget:'hull',cd:{evade:0,repair:0,salvo:0},
- me:side({hp:S.hp,max:maxHp(S),armor:HULLS[S.hull].armor+S.sys.plate*6,eva:HULLS[S.hull].eva+S.sys.engine*2+crewB(S,'engineer'),acc:S.sys.fcs*3+crewB(S,'spotter'),mul:1+crewB(S,'gunner')/100,rl:1-S.sys.loader*.05,arms:S.mounts.map(u=>u?{...arm(S,u)}:null),spd:7+S.sys.engine*.7,fix:.12+S.sys.pumps*.02,ord:1+crewB(S,'captain')/100}),
+ me:side({hp:S.hp,max:maxHp(S),armor:HULLS[S.hull].armor+sysLv(S,'plate')*6,eva:HULLS[S.hull].eva+sysLv(S,'engine')*2+crewB(S,'engineer'),acc:sysLv(S,'fcs')*3+crewB(S,'spotter'),mul:1+crewB(S,'gunner')/100,rl:1-sysLv(S,'loader')*.05,arms:S.mounts.map(u=>u?{...arm(S,u)}:null),spd:7+sysLv(S,'engine')*.7,fix:.12+sysLv(S,'pumps')*.02,ord:1+crewB(S,'captain')/100}),
  foes:all.map((f,i)=>({...side({hp:f.max,max:f.max,armor:f.armor,eva:f.eva,acc:f.acc,mul:f.mul,rl:1,arms:f.mounts,spd:5,fix:0,ord:1}),ship:f,sink:0,wait:!!con.fleet&&i===all.length-1}))}}
 const active=u=>!u.wait&&u.hp>0;
 function pick(B,i){if(B.foes[i]&&active(B.foes[i])){B.sel=i;return true}return false}

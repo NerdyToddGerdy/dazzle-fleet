@@ -1,6 +1,13 @@
 // What's new, in plain words for players. The newest release comes first, and its version is the game's version.
 // Same shape as GerdQuest Calendar's src/changelog.ts: version, ISO date, a short headline, and what changed.
 const CHANGELOG=[
+ {version:'0.8.0',date:'2026-12-28',title:'The tech tree',changes:[
+  'The Shipyard is now a tech tree. Every ship has its own named parts, from 4 on the corvette to 11 on the dreadnought.',
+  'Parts connect from top to bottom: fit one to open the parts below it.',
+  'Fit every part on your ship to unlock the next one. Parts stay with you on every later ship.',
+  'Tap any ship in the line to look ahead at its tree.',
+  'Already playing? You keep your ship and every upgrade you paid for, and the matching parts are already fitted.',
+  'Ships have real lighting and shadows: sunlit bows, rounded funnels, shaded walls and a shadow on the water. After dark, the windows glow.']},
  {version:'0.7.0',date:'2026-12-28',title:'A bigger paint locker',changes:[
   'Save up to 12 designs under Paint → Saved, up from three. Designs you already saved are still there.',
   'Delete a design you no longer want to free its slot.']},

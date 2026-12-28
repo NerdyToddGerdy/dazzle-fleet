@@ -6,7 +6,7 @@ Build a warship, arm it, paint it, hire a crew and take it into battle. Spend wh
 
 ![A camouflaged warship in harbour](screenshot.jpg)
 
-- Five hulls, nine weapons and five ship systems to upgrade
+- Five hulls, nine weapons and a tech tree of 38 named parts that unlocks each new ship
 - Real-time battles where you set range, targets and orders
 - Fleet actions: sink the escorts and the flagship appears
 - Six crew roles that level up, with higher wages to match
