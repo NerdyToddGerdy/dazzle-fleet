@@ -106,3 +106,5 @@ body.deep #scene{height:clamp(360px,60vh,640px)}body.deep #cv{touch-action:none;
 .pickship,.planes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.pickship button,.planes button{background:var(--card);color:var(--ink);display:grid;gap:4px;align-content:start;justify-items:start;text-align:left;padding:8px}.pickship canvas,.planes canvas{height:62px;border-radius:4px}.planes canvas{height:74px}.pickship small,.planes small{font-weight:400;font-size:13px}.pickship [aria-pressed=true],.planes [aria-pressed=true]{background:var(--sea);color:#fff}
 #panel>.seg.sub button{font-size:15px;padding:6px 2px}.wings button{font-size:15px}
 @media(max-width:380px){#panel>.seg.sub button{font-size:14px;padding:6px 0}}
+/* the way back to the site; out of the way in battle */
+footer{text-align:center;padding:0 16px 24px}footer a{display:inline-block;padding:10px;color:var(--dim)}footer a:hover{color:var(--ink)}body.fight footer{display:none}
