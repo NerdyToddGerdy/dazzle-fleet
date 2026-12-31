@@ -19,7 +19,7 @@ Build a warship, arm it, paint it, hire a crew and take it into battle. Spend wh
 
 ## Run it locally
 
-There is no build step. Open `index.html` in a browser. Progress is saved in that browser.
+There is no build step. Open `index.html` in a browser. Progress is saved in that browser. Settings can save the fleet to a file and load it back; the fleet it replaces is kept so it can be brought back.
 
 | File | What it holds |
 | --- | --- |
@@ -33,4 +33,5 @@ There is no build step. Open `index.html` in a browser. Progress is saved in tha
 | `subs.js` | The two submarine battles |
 | `planes.js` | The carrier battle |
 | `deepui.js` | Screens and controls for those battles, and choosing a ship |
+| `savefile.js` | The save file, and the checks on a file before it is loaded. Add any new save field here too |
 | `ui.js` | Screens, controls, saving and the main loop |

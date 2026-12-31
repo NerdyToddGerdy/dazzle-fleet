@@ -1,6 +1,10 @@
 // What's new, in plain words for players. The newest release comes first, and its version is the game's version.
 // Same shape as GerdQuest Calendar's src/changelog.ts: version, ISO date, a short headline, and what changed.
 const CHANGELOG=[
+ {version:'0.14.0',date:'2026-12-31',title:'A copy to keep',changes:[
+  'Save your fleet to a file from Settings, and load it back here or on another device.',
+  'Before anything is replaced you see your fleet and the file’s side by side.',
+  'Loaded the wrong file? The fleet you had is kept, and you can bring it back from Settings.']},
  {version:'0.13.2',date:'2026-12-30',title:'The way home',changes:[
   'A link at the foot of the harbour goes to the rest of the Nerdy Gerdy games.']},
  {version:'0.13.1',date:'2026-12-28',title:'Ship in sight',changes:[

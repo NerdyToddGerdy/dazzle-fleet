@@ -108,3 +108,6 @@ body.deep #scene{height:clamp(360px,60vh,640px)}body.deep #cv{touch-action:none;
 @media(max-width:380px){#panel>.seg.sub button{font-size:14px;padding:6px 0}}
 /* the way back to the site; out of the way in battle */
 footer{text-align:center;padding:0 16px 24px}footer a{display:inline-block;padding:10px;color:var(--dim)}footer a:hover{color:var(--ink)}body.fight footer{display:none}
+/* the fleet as a file, in Settings */
+#savebox{display:grid;gap:8px;justify-items:start;width:100%}#savebox h4{margin:0;font-size:17px;scroll-margin-top:76px}#savenote{color:var(--redink);font-weight:600}#savenote:empty{display:none}
+.swap{width:100%;table-layout:fixed;border-collapse:collapse;font-size:15px}.swap th,.swap td{text-align:left;vertical-align:top;padding:4px 6px 4px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.swap tbody th{font-weight:400;color:var(--dim)}
