@@ -1,6 +1,8 @@
 // What's new, in plain words for players. The newest release comes first, and its version is the game's version.
 // Same shape as GerdQuest Calendar's src/changelog.ts: version, ISO date, a short headline, and what changed.
 const CHANGELOG=[
+ {version:'0.14.1',date:'2026-12-31',title:'Shipshape on phones',changes:[
+  'The Set sail button stays on one line on a phone.']},
  {version:'0.14.0',date:'2026-12-31',title:'A copy to keep',changes:[
   'Save your fleet to a file from Settings, and load it back here or on another device.',
   'Before anything is replaced you see your fleet and the file’s side by side.',
