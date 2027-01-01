@@ -18,7 +18,7 @@ canvas{display:block;width:100%;height:100%}
 #plate{position:absolute;left:max(16px,calc(50vw - 604px));right:max(16px,calc(50vw - 604px));bottom:14px;display:flex;gap:10px;align-items:end;color:#fff;pointer-events:none}
 #plate>*{pointer-events:auto}#plate .hp{flex:0 1 330px;margin-right:auto;background:#07282de0;padding:9px 12px;border-radius:6px}
 .bar{height:10px;border-radius:5px;background:#ffffff38;overflow:hidden;margin-top:5px}.bar i{display:block;height:100%;background:#5fd8c9;border-radius:5px}.bar.low i{background:#ff7a5c}
-#plate .go{font-size:20px;padding:12px 22px;min-height:54px}
+#plate .go{white-space:nowrap;flex:none;font-size:20px;padding:12px 22px;min-height:54px}
 #marks button{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;padding:0;border-radius:50%;background:#07282dd9;box-shadow:inset 0 0 0 2px #fff;font-size:15px}
 #marks button[aria-pressed=true]{background:var(--red)}
 #tabs{display:flex;background:var(--sea);padding-inline:max(8px,calc(50vw - 612px));overflow-x:auto}
